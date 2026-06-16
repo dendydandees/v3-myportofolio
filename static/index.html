@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Season 04 — Brutalist Archive</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       TEXTURE OVERLAY — Full-screen SVG noise grain
+       ============================================================ -->
+  <div class="texture-overlay">
+    <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <filter id="noise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#noise)" />
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       NAVIGATION — Sticky, mix-blend-mode: difference
+       ============================================================ -->
+  <nav class="nav" id="nav">
+    <a href="#" class="nav-brand">Season 04</a>
+
+    <div class="nav-links">
+      <a href="#" class="nav-link">Shop</a>
+      <a href="#" class="nav-link">Editorial</a>
+      <a href="#" class="nav-link">Archive</a>
+    </div>
+
+    <div class="nav-icons">
+      <button class="nav-icon" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      </button>
+      <button class="nav-icon" aria-label="Cart">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      </button>
+      <button class="nav-menu-btn" id="menu-btn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div class="menu-overlay" id="menu-overlay">
+    <a href="#" class="menu-overlay-link">Shop</a>
+    <a href="#" class="menu-overlay-link">Editorial</a>
+    <a href="#" class="menu-overlay-link">Archive</a>
+    <a href="#" class="menu-overlay-link">About</a>
+  </div>
+
+  <!-- ============================================================
+       HERO SECTION — Full-screen, split-indented headline
+       ============================================================ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-placeholder"></div>
+    <div class="hero-img-placeholder"></div>
+
+    <div class="hero-content">
+      <h1 class="hero-headline">
+        <span class="line-1">Technical</span>
+        <span class="line-2">Wear</span>
+      </h1>
+
+      <div class="hero-meta">
+        <div class="hero-meta-left">
+          <span class="hero-tag">Season 04 Collection</span>
+          <span class="hero-collection">Jun &mdash; Sep 2026</span>
+        </div>
+        <a href="#" class="hero-cta">
+          <span>Explore the collection</span>
+          <span class="hero-cta-arrow">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MANIFESTO SECTION — 12-column grid editorial
+       ============================================================ -->
+  <section class="manifesto" id="manifesto">
+    <div class="manifesto-grid">
+      <div class="manifesto-label">
+        <span class="manifesto-label-text">Manifesto</span>
+      </div>
+      <div class="manifesto-text">
+        <p>
+          This collection rejects the ornamental in favor of the
+          <span class="highlight">essential</span>. Garments engineered
+          for friction between body and environment &mdash;
+          <span class="highlight">where architecture meets anatomy</span>
+          in a study of proportion, pressure, and permanence.
+        </p>
+        <span class="separator"></span>
+        <p>
+          <span class="highlight">No concessions.</span> Every seam,
+          every silhouette is a deliberate act of reduction. The body
+          becomes both subject and structure, wrapped in textiles that
+          resist definition while demanding
+          <span class="highlight">attention</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CATEGORY DIVIDER — Full-width ribbon
+       ============================================================ -->
+  <section class="category-divider">
+    <h2 class="category-title">Outerwear</h2>
+  </section>
+
+  <!-- ============================================================
+       PRODUCT GRID — Asymmetrical 12-column
+       ============================================================ -->
+  <section class="products" id="shop">
+    <div class="products-grid">
+
+      <article class="product-card product-card-a">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Structural Shell Jacket</h3>
+            <span class="product-price">$1,290.00</span>
+          </div>
+        </a>
+        <span class="product-label">Technical Jacket</span>
+      </article>
+
+      <article class="product-card product-card-b">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Brutalist Overcoat</h3>
+            <span class="product-price">$2,140.00</span>
+          </div>
+        </a>
+        <span class="product-label">Overcoat</span>
+      </article>
+
+      <article class="product-card product-card-c">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Tension Parka</h3>
+            <span class="product-price">$1,580.00</span>
+          </div>
+        </a>
+        <span class="product-label">Parka</span>
+      </article>
+
+      <article class="product-card product-card-d">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Deconstructed Blazer System</h3>
+            <span class="product-price">$1,860.00</span>
+          </div>
+        </a>
+        <span class="product-label">Blazer</span>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       EDITORIAL SECTION
+       ============================================================ -->
+  <section class="editorial">
+    <div class="editorial-grid">
+      <div class="editorial-empty"></div>
+      <div class="editorial-content">
+        <span class="editorial-eyebrow">Season 04 / Editorial</span>
+        <blockquote class="editorial-quote">
+          &ldquo;The silhouette doesn't follow the body &mdash; it
+          <span class="em">redefines</span> it.&rdquo;
+        </blockquote>
+        <p class="editorial-text">
+          Photographed across decommissioned industrial sites in the Ruhr Valley,
+          Season 04 confronts the wearer with a singular question: what happens when
+          clothing ceases to accommodate and begins to instruct? The answer unfolds
+          across forty-seven pieces, each a negotiation between form and force.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CATEGORY DIVIDER — Full-width ribbon
+       ============================================================ -->
+  <section class="category-divider">
+    <h2 class="category-title">Accessories</h2>
+  </section>
+
+  <!-- ============================================================
+       PRODUCT GRID 2 — Asymmetrical
+       ============================================================ -->
+  <section class="products">
+    <div class="products-grid">
+
+      <article class="product-card product-card-a">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Modular Utility Bag</h3>
+            <span class="product-price">$890.00</span>
+          </div>
+        </a>
+        <span class="product-label">Bag</span>
+      </article>
+
+      <article class="product-card product-card-b">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Cast-Metal Cuff</h3>
+            <span class="product-price">$340.00</span>
+          </div>
+        </a>
+        <span class="product-label">Jewelry</span>
+      </article>
+
+      <article class="product-card product-card-c">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Compression Gaiter</h3>
+            <span class="product-price">$220.00</span>
+          </div>
+        </a>
+        <span class="product-label">Technical</span>
+      </article>
+
+      <article class="product-card product-card-d">
+        <a href="#">
+          <div class="product-image">
+            <div class="product-img-placeholder"></div>
+            <span class="quick-view">Quick View</span>
+          </div>
+          <div class="product-details">
+            <h3 class="product-name">Steel-Wrap Belt System</h3>
+            <span class="product-price">$460.00</span>
+          </div>
+        </a>
+        <span class="product-label">Belt</span>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer" id="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#">New Arrivals</a></li>
+          <li><a href="#">Outerwear</a></li>
+          <li><a href="#">Tops</a></li>
+          <li><a href="#">Bottoms</a></li>
+          <li><a href="#">Accessories</a></li>
+          <li><a href="#">Archive Sale</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Information</h4>
+        <ul>
+          <li><a href="#">About Season 04</a></li>
+          <li><a href="#">Size Guide</a></li>
+          <li><a href="#">Materials & Care</a></li>
+          <li><a href="#">Shipping & Returns</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Editorial</h4>
+        <ul>
+          <li><a href="#">Season 04 Lookbook</a></li>
+          <li><a href="#">Process Journal</a></li>
+          <li><a href="#">Campaign Film</a></li>
+          <li><a href="#">Collaborations</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-newsletter">
+        <h4>Newsletter</h4>
+        <form id="newsletter-form">
+          <div class="newsletter-input-wrap">
+            <input type="email" placeholder="Your email address" required>
+            <button type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-copy">&copy; 2026 Season 04. All rights reserved.</span>
+      <span class="footer-ghost">Season&nbsp;04</span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
