@@ -4,7 +4,7 @@
   import RetroDither, { supportsHtmlInCanvas } from "../canvasui/RetroDither.svelte";
   import { centreAt, reach, seat, stripCentres } from "./geometry";
 
-  let { photos }: { photos: Photo[] } = $props();
+  let { photos, initial = 0 }: { photos: Photo[]; initial?: number } = $props();
 
   const THUMB_H = 44;
   const GAP = 2;
@@ -14,7 +14,8 @@
 
   type Mode = "scrub" | "viewing";
   // index: target frame, fractional only while the strip is being dragged. position: eased toward index.
-  const view = $state({ index: 0, position: 0, mode: "scrub" as Mode });
+  // svelte-ignore state_referenced_locally
+  const view = $state({ index: initial, position: initial, mode: "scrub" as Mode });
 
   const clamp = (n: number) => Math.max(0, Math.min(last, n));
   const active = $derived(clamp(Math.round(view.position)));
@@ -107,11 +108,9 @@
   // URL follows only settled frames: replaceState on every scrubbed frame trips Chrome's navigation throttle.
   function settle() {
     if (view.index !== Math.round(view.index)) return;
-    const url = new URL(location.href);
-    const id = photos[target].id;
-    if (url.searchParams.get("frame") === id) return;
-    url.searchParams.set("frame", id);
-    history.replaceState(history.state, "", url);
+    const path = `/photography/${photos[target].id}`;
+    if (location.pathname === path) return;
+    history.replaceState(history.state, "", path);
   }
 
   function go(i: number) {
@@ -201,8 +200,6 @@
   onMount(() => {
     reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     lens = !reduced && matchMedia("(pointer: fine)").matches && supportsHtmlInCanvas();
-    const wanted = photos.findIndex((p) => p.id === new URL(location.href).searchParams.get("frame"));
-    if (wanted > 0) view.index = view.position = wanted;
     addEventListener("wheel", onWheel, { passive: false });
     return () => {
       removeEventListener("wheel", onWheel);
@@ -224,6 +221,7 @@
         style:z-index={box.z}
         style:opacity={box.opacity}
         style:background-image="url({photo.thumb})"
+        id={i === active ? `frame-${photo.id}` : undefined}
         style:view-transition-name={i === active ? `frame-${photo.id}` : null}
       >
         {#if Math.abs(i - target) <= 1}

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const devToolbar = "astro-dev-toolbar { display: none !important; }";
 const shot = (name: string) => `${test.info().config.rootDir}/../.impeccable/review/${name}.png`;
 
 function collectErrors(page: Page) {
@@ -10,8 +9,8 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-async function open(page: Page, query = "") {
-  await page.goto(`/photography${query}`);
+async function open(page: Page, frame = "") {
+  await page.goto(frame ? `/photography/${frame}` : "/photography");
   await page.locator("astro-island:not([ssr])").waitFor({ state: "attached" });
 }
 
@@ -52,14 +51,16 @@ test("strip lists every frame and moves the playhead to the next one", async ({ 
   await expect(activeTitle(page)).toHaveText("Water Carrier");
   await nextFrame(page, info.project.name === "mobile");
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
-  await expect(page).toHaveURL(/[?&]frame=P-02\b/);
+  await expect(page).toHaveURL(/\/photography\/P-02$/);
   await noHorizontalOverflow(page);
   expect(errors).toEqual([]);
 });
 
-test("deep link starts on the requested frame", async ({ page }) => {
+test("deep link starts on the requested frame", async ({ page, request }) => {
+  const html = await (await request.get("/photography/P-12")).text();
+  expect(html, "static HTML already shows P-12 for the view transition").toContain("view-transition-name: frame-P-12");
   const errors = collectErrors(page);
-  await open(page, "?frame=P-12");
+  await open(page, "P-12");
   await expect(activeTitle(page)).toHaveText("Sulfur Baskets");
   await expect(page.locator('[style*="view-transition-name: frame-P-12"]')).toHaveCount(1);
   expect(errors).toEqual([]);
@@ -86,7 +87,7 @@ test("reduced motion still navigates", async ({ page }, info) => {
   await open(page);
   await nextFrame(page, info.project.name === "mobile");
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
-  await expect(page).toHaveURL(/[?&]frame=P-02\b/);
+  await expect(page).toHaveURL(/\/photography\/P-02$/);
   expect(errors).toEqual([]);
 });
 
@@ -94,11 +95,11 @@ test("screenshots", async ({ page }, info) => {
   await open(page);
   await settled(page);
   if (info.project.name === "mobile") {
-    await page.screenshot({ path: shot("photography-mobile"), style: devToolbar });
+    await page.screenshot({ path: shot("photography-mobile") });
     return;
   }
-  await page.screenshot({ path: shot("photography-desktop"), style: devToolbar });
-  await open(page, "?frame=P-23");
+  await page.screenshot({ path: shot("photography-desktop") });
+  await open(page, "P-23");
   await settled(page);
-  await page.screenshot({ path: shot("photography-desktop-mid"), style: devToolbar });
+  await page.screenshot({ path: shot("photography-desktop-mid") });
 });

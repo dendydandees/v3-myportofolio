@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import PhotoRoom from "../../components/photo/PhotoRoom.svelte";
+import { photos as entries } from "../../data/site";
+import { loadPhotos } from "../../lib/photos";
+
+// One prerendered page per frame, so the static HTML already shows the requested frame and the
+// cross-document view transition from the home doorway can capture it before hydration.
+export function getStaticPaths() {
+  return [{ params: { frame: undefined } }, ...entries.map((p) => ({ params: { frame: p.id } }))];
+}
+
+const photos = await loadPhotos();
+const initial = Math.max(0, photos.findIndex((p) => p.id === Astro.params.frame));
+const title = Astro.params.frame ? `${photos[initial].title}, Photographs, Dendy Dharmawan` : "Photographs, Dendy Dharmawan";
+---
+
+<Base title={title} description="Photographs from East Java and beyond.">
+  <link slot="head" rel="expect" href={`#frame-${photos[initial].id}`} blocking="render" />
+  <PhotoRoom client:load photos={photos} initial={initial} />
+</Base>
