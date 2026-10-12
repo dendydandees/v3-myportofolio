@@ -1,5 +1,4 @@
 @import "@fontsource/fragment-mono/latin-400.css";
-@import "@fontsource/fragment-mono/latin-400-italic.css";
 @import "@fontsource/gloock/latin-400.css";
 
 @view-transition {
@@ -82,7 +81,7 @@ ol {
 a {
   color: inherit;
   text-decoration-line: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--rule);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
   transition: text-decoration-color 0.3s var(--ease-out);

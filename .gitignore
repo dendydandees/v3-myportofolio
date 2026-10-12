@@ -28,3 +28,4 @@ test-results/
 playwright-report/
 .impeccable/review/
 .claude/
+todo.md
