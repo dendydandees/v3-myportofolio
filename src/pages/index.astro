@@ -1,8 +1,203 @@
 ---
 import Base from "../layouts/Base.astro";
-import { persona } from "../data/site";
+import { archive, persona, photos, work } from "../data/site";
+import { loadPhotos } from "../lib/photos";
+import ArchiveRow from "../components/home/ArchiveRow.astro";
+import Clock from "../components/home/Clock.svelte";
+import Doorway from "../components/home/Doorway.svelte";
+import Intro from "../components/home/Intro.svelte";
+import WorkEntry from "../components/home/WorkEntry.astro";
+
+const doorway = (await loadPhotos()).find((photo) => photo.id === "P-12");
+if (!doorway) throw new Error("Photo P-12 is missing from the archive");
+
+const places = ["Malang", "Kawah Ijen", "Surabaya", "Jakarta", "Bali"];
+const mailto = `mailto:${persona.email}`;
+const links = [...persona.links, { label: "Photography", href: "/photography" }];
 ---
 
 <Base title={`${persona.name}, ${persona.role}`} description={persona.tagline}>
-  <main>{persona.name}</main>
+  <div class="page">
+    <header class="index">
+      <div class="block">
+        <div>
+          <h1 class="in" style="--i: 0">{persona.name}</h1>
+          <p class="in" style="--i: 1">{persona.role}</p>
+          <p class="in" style="--i: 2">{persona.current.title}, {persona.current.company}</p>
+          <p class="in quiet" style="--i: 3">{persona.city}, {persona.country}</p>
+        </div>
+        <div class="in" style="--i: 4">
+          <Clock client:load place={persona.city} timeZone={persona.timeZone} zone="WIB" />
+        </div>
+        <p class="in" style="--i: 5">{persona.availability}.</p>
+      </div>
+      <div class="block">
+        <nav aria-label="Elsewhere" class="in" style="--i: 6">
+          <ul>
+            {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          </ul>
+        </nav>
+        <p class="in" style="--i: 7"><a href={mailto}>{persona.email}</a></p>
+      </div>
+    </header>
+
+    <main class="record">
+      <div class="in" style="--i: 2">
+        <Intro client:load lines={persona.intro} />
+      </div>
+
+      <section aria-labelledby="work">
+        <h2 id="work">Work ({work.length})</h2>
+        {work.map((entry) => <WorkEntry entry={entry} />)}
+      </section>
+
+      <section aria-labelledby="archive">
+        <h2 id="archive">Archive ({archive.length})</h2>
+        <ul>
+          {archive.map((project) => <ArchiveRow project={project} />)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="photographs" class="photographs">
+        <h2 id="photographs">Photographs ({photos.length})</h2>
+        <a
+          href="/photography"
+          class="doorway"
+          tabindex="-1"
+          aria-hidden="true"
+          style="view-transition-name: frame-P-12"
+        >
+          <Doorway client:visible src={doorway.large} width={doorway.width} height={doorway.height} />
+        </a>
+        <p class="caption">
+          <span class="quiet">{doorway.id}</span>{" "}{doorway.title}, {doorway.place}.
+        </p>
+        <p>{places.join(", ")}.</p>
+        <p><a href="/photography">Enter the photographs</a></p>
+      </section>
+    </main>
+
+    <footer class="close">
+      <p class="quiet">{persona.availability}. For a role or a build, write to</p>
+      <p class="email"><a href={mailto}>{persona.email}</a></p>
+      <ul class="links">
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </footer>
+  </div>
 </Base>
+
+<style>
+  .page {
+    display: grid;
+    padding-inline: var(--gutter);
+  }
+
+  .quiet {
+    color: var(--ink-quiet);
+  }
+
+  .index {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding-block: 2.5rem 4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .block {
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .record {
+    display: grid;
+    gap: 6rem;
+    padding-block: 3rem 6rem;
+    max-width: 64ch;
+  }
+
+  h2 {
+    margin-bottom: 2.5rem;
+  }
+
+  .photographs p {
+    margin-top: 0.4rem;
+  }
+
+  .doorway {
+    display: block;
+    width: min(100%, 22rem);
+  }
+
+  .photographs .caption {
+    margin-top: 1rem;
+  }
+
+  .close {
+    display: grid;
+    gap: 1rem;
+    padding-block: 4rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .email {
+    font-size: var(--text-l);
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2ch;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 900px) {
+    .page {
+      grid-template-columns: 15% 35% minmax(0, 1fr);
+      padding: 0;
+    }
+
+    .index {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      justify-content: space-between;
+      padding: clamp(3rem, 14vh, 8rem) var(--gutter) clamp(3rem, 12vh, 7rem) 0;
+      border-bottom: 0;
+    }
+
+    .record,
+    .close {
+      grid-column: 3;
+      padding-right: var(--gutter);
+    }
+
+    .record {
+      padding-top: clamp(3rem, 14vh, 8rem);
+    }
+
+    .close {
+      max-width: 64ch;
+      padding-bottom: clamp(3rem, 12vh, 7rem);
+    }
+  }
+
+  /* One load sequence: the index card and the intro type in, line by line. The default state is visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    .in {
+      animation: type-in 1.1s var(--ease-out) backwards;
+      animation-delay: calc(var(--i) * 70ms + 80ms);
+    }
+  }
+
+  @keyframes type-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0.2;
+    }
+  }
+</style>
