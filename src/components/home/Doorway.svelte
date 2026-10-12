@@ -6,7 +6,8 @@
   let ready = $state(false);
 </script>
 
-<!-- The plain photo stays until the dither has rendered, and for good if WebGL is missing. -->
+<!-- The plain photo stays until the dither has rendered, and for good if WebGL is missing.
+     The camera looks up at the plate, so it is scaled past the canvas to keep its keystoned, dithered edges out of frame. -->
 <div class="frame" data-ready={ready || undefined} style:aspect-ratio="{width} / {height}">
   <img {src} {width} {height} alt="" loading="lazy" decoding="async" />
   <DitheredObject
@@ -16,9 +17,9 @@
     gridSize={3}
     grayscale
     background=""
-    scale={5.4}
+    scale={6.1}
     floatIntensity={0.2}
-    rotationIntensity={0.2}
+    rotationIntensity={0}
     floatSpeed={1}
     orbit={false}
     zoom={false}
