@@ -1,10 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+import PhotoRoom from "../components/photo/PhotoRoom.svelte";
 import { loadPhotos } from "../lib/photos";
 
 const photos = await loadPhotos();
 ---
 
 <Base title="Photographs, Dendy Dharmawan" description="Photographs from East Java and beyond.">
-  <main>{photos.length} frames</main>
+  <PhotoRoom client:load photos={photos} />
 </Base>
