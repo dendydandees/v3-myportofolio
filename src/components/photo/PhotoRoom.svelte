@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import type { Photo } from "../../lib/photos";
   import RetroDither, { supportsHtmlInCanvas } from "../canvasui/RetroDither.svelte";
-  import { centreAt, halfWidth, reach, seat, stripCentres } from "./geometry";
+  import { activeHeight, centreAt, halfWidth, reach, seat, stripCentres, type Anchor } from "./geometry";
 
   let { photos, initial = 0 }: { photos: Photo[]; initial?: number } = $props();
 
@@ -47,26 +47,33 @@
   const stripX = $derived(playheadX - centreAt(strip.centres, view.position));
 
   // Eased between the two frames the playhead straddles, so the seats pinned to its edges glide too.
-  const hw = $derived.by(() => {
+  function across(f: (photo: Photo) => number) {
     const i = clamp(Math.floor(view.position));
     const j = clamp(i + 1);
     const t = view.position - i;
-    return halfWidth(photos[i], narrow) * (1 - t) + halfWidth(photos[j], narrow) * t;
-  });
+    return f(photos[i]) * (1 - t) + f(photos[j]) * t;
+  }
 
-  const anchor = $derived.by(() => {
+  const anchor = $derived.by((): Anchor => {
+    const active = {
+      width: stageW,
+      hw: across((p) => halfWidth(p, narrow)),
+      ah: across((p) => activeHeight(p, narrow)),
+      before: view.position,
+      after: last - view.position,
+    };
     if (narrow) {
       // The active frame hangs directly under the title; a tall one (1.8 U) must still clear the strip.
       const top = 14 + titleH + 12;
-      const room = stripY - THUMB_H / 2 - 16 - top;
-      const u = Math.min((stageW - 56) / 1.78, room / 1.8);
-      return { x: stageW / 2, y: top + u / 2, u, hw };
+      const floor = stripY - THUMB_H / 2 - 16;
+      const u = Math.min((stageW - 56) / 1.78, (floor - top) / 1.8);
+      return { ...active, x: stageW / 2, y: top + u / 2, u, floor };
     }
     const top = stageH * 0.09;
     const bottom = stripY - THUMB_H / 2 - 22;
     const u = Math.max(120, bottom - top);
-    const half = (hw + 0.45) * u + 24;
-    return { x: Math.max(half, Math.min(stageW - half, playheadX)), y: bottom - u / 2, u, hw };
+    const half = (active.hw + 0.45) * u + 24;
+    return { ...active, x: Math.max(half, Math.min(stageW - half, playheadX)), y: bottom - u / 2, u, floor: bottom };
   });
 
   const visible = $derived.by(() => {

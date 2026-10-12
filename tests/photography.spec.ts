@@ -120,6 +120,32 @@ test("neighbours overlap the active frame from beneath, even at the ends of the 
   }
 });
 
+const frameBoxes = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".collage .frame")]
+      .filter((el) => Number(el.style.opacity) > 0)
+      .map((el) => el.getBoundingClientRect().toJSON() as DOMRect),
+  );
+
+test("on phones the collage fills the room from the title down to the strip", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "phone composition");
+  for (const frame of ["P-01", "P-12", "P-23", "P-45"]) {
+    await open(page, frame);
+    await settled(page);
+    const top = await page.locator(".title").evaluate((el) => el.getBoundingClientRect().bottom);
+    const bottom = await page.locator(".strip").evaluate((el) => el.getBoundingClientRect().top);
+    const spans = (await frameBoxes(page)).map((b) => [b.top, b.bottom]).sort((p, q) => p[0] - q[0]);
+    let reached = top;
+    let gap = 0;
+    for (const [from, to] of spans) {
+      gap = Math.max(gap, from - reached);
+      reached = Math.max(reached, to);
+    }
+    gap = Math.max(gap, bottom - reached);
+    expect(gap, `${frame}: largest empty band between title and strip`).toBeLessThanOrEqual(24);
+  }
+});
+
 test("screenshots", async ({ page }, info) => {
   await open(page);
   await settled(page);
