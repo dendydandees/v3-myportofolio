@@ -51,6 +51,7 @@ test("strip lists every frame and moves the playhead to the next one", async ({ 
   await expect(activeTitle(page)).toHaveText("Water Carrier");
   if (info.project.name === "mobile") {
     await settled(page);
+    await expect(page.locator(".bar")).toContainText("P-01 / 45 frames");
     const gap = await page.evaluate(
       () => document.getElementById("frame-P-01")!.getBoundingClientRect().top - document.querySelector(".title")!.getBoundingClientRect().bottom,
     );

@@ -312,7 +312,7 @@
 
     <footer class="bar" bind:clientHeight={barH}>
       <p class="readout" aria-live="polite">
-        <span class="index">{current.id} / {total}</span>
+        <span class="index">{current.id} / {total}<span class="frames">{" frames"}</span></span>
         <span class="bar-name">
           <span data-testid="active-title">{current.title}</span>
           {#if current.place}<span class="bar-place">{current.place}</span>{/if}
@@ -582,6 +582,10 @@
     margin-left: 3ch;
   }
 
+  .frames {
+    display: none;
+  }
+
   .view {
     font: inherit;
     color: var(--ink);
@@ -710,8 +714,21 @@
       height: auto;
       min-height: 56px;
       padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--rule);
-      background: var(--stone);
+      background: var(--ink);
+      color: var(--stone);
+    }
+
+    .frames {
+      display: inline;
+    }
+
+    .view {
+      color: var(--stone);
+      text-decoration-color: var(--sulfur);
+    }
+
+    .view:focus-visible {
+      color: var(--ink);
     }
 
     .readout {
