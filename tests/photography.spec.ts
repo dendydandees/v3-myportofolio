@@ -49,6 +49,14 @@ test("strip lists every frame and moves the playhead to the next one", async ({ 
   await open(page);
   await expect(thumbs(page)).toHaveCount(45);
   await expect(activeTitle(page)).toHaveText("Water Carrier");
+  if (info.project.name === "mobile") {
+    await settled(page);
+    const gap = await page.evaluate(
+      () => document.getElementById("frame-P-01")!.getBoundingClientRect().top - document.querySelector(".title")!.getBoundingClientRect().bottom,
+    );
+    expect(gap, "active frame sits directly under the title").toBeGreaterThanOrEqual(0);
+    expect(gap, "active frame sits directly under the title").toBeLessThanOrEqual(16);
+  }
   await nextFrame(page, info.project.name === "mobile");
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
   await expect(page).toHaveURL(/\/photography\/P-02$/);
@@ -89,6 +97,26 @@ test("reduced motion still navigates", async ({ page }, info) => {
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
   await expect(page).toHaveURL(/\/photography\/P-02$/);
   expect(errors).toEqual([]);
+});
+
+test("neighbours overlap the active frame from beneath, even at the ends of the strip", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "the layered collage is the desktop composition");
+  for (const frame of ["P-01", "P-12", "P-23", "P-45"]) {
+    await open(page, frame);
+    await settled(page);
+    const overlaps = await page.evaluate((id) => {
+      const active = document.getElementById(`frame-${id}`)!;
+      const a = active.getBoundingClientRect();
+      const z = Number(active.style.zIndex);
+      return [...document.querySelectorAll<HTMLElement>(".collage .frame")]
+        .filter((el) => el !== active && Number(el.style.opacity) > 0)
+        .map((el) => ({ box: el.getBoundingClientRect(), z: Number(el.style.zIndex) }))
+        .filter(({ box: b }) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 8 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 8)
+        .map(({ z: nz }) => nz < z);
+    }, frame);
+    expect(overlaps.length, `${frame}: neighbours overlapping the active frame`).toBeGreaterThanOrEqual(2);
+    expect(overlaps.every(Boolean), `${frame}: overlapping neighbours sit beneath it`).toBe(true);
+  }
 });
 
 test("screenshots", async ({ page }, info) => {
