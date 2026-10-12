@@ -1,0 +1,69 @@
+---
+import type { ArchiveProject } from "../../data/site";
+
+type Props = { project: ArchiveProject };
+
+const { project } = Astro.props;
+---
+
+<li data-archive-row>
+  <details>
+    <summary>
+      <span class="year">{project.year}</span>
+      <span>{project.title}</span>
+      <span>{project.context}</span>
+      <span class="quiet">{project.kind}</span>
+      <span class="quiet">{project.stack.join(", ")}</span>
+    </summary>
+    <p class="info">{project.info}</p>
+  </details>
+</li>
+
+<style>
+  li {
+    border-top: 1px solid var(--rule);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: 6ch minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2ch;
+    padding-block: 0.7rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .year {
+    grid-row: span 2;
+  }
+
+  .quiet {
+    color: var(--ink-quiet);
+  }
+
+  .info {
+    max-width: 60ch;
+    padding: 0 0 0.9rem 8ch;
+  }
+
+  /* Hover and keyboard focus peek at the info; a tap or Enter opens the native disclosure. */
+  details:has(summary:focus-visible)::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+
+  @media (hover: hover) {
+    details:hover::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+  }
+</style>

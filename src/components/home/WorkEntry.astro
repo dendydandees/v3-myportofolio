@@ -1,0 +1,52 @@
+---
+import type { Work } from "../../data/site";
+import { formatSpan } from "./format";
+
+type Props = { entry: Work };
+
+const { entry } = Astro.props;
+
+const rows = [
+  ["Role.", entry.role],
+  ["Info.", entry.info],
+  ["Stack.", entry.stack.join(", ")],
+  ["Where.", entry.place],
+  ["When.", formatSpan(entry)],
+];
+---
+
+<article class="entry" data-work-entry>
+  <h3>{entry.company}</h3>
+  <dl>
+    {
+      rows.map(([label, value]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</article>
+
+<style>
+  .entry + .entry {
+    margin-top: 3rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+    padding-left: 2ch;
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 8ch minmax(0, 1fr);
+  }
+
+  dt {
+    color: var(--ink-quiet);
+  }
+</style>
