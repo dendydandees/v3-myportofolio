@@ -97,6 +97,15 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
     color: var(--ink-quiet);
   }
 
+  /* In one face at one weight a link reads as plain text, so it keeps a faint underline at rest. */
+  a {
+    text-decoration-color: var(--rule);
+  }
+
+  a:hover {
+    text-decoration-color: var(--sulfur);
+  }
+
   .index {
     display: flex;
     flex-direction: column;
