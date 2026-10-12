@@ -1,7 +1,7 @@
 ---
 version: 1
-slug: "src-pages-photography-astro"
-primary_target: "src/pages/photography.astro"
+slug: "src-pages-photography-frame-astro"
+primary_target: "src/pages/photography/[...frame].astro"
 related_targets: []
 ---
 
