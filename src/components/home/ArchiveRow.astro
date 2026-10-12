@@ -10,10 +10,14 @@ const { project } = Astro.props;
   <details>
     <summary>
       <span class="year">{project.year}</span>
-      <span>{project.title}</span>
-      <span>{project.context}</span>
-      <span class="quiet">{project.kind}</span>
-      <span class="quiet">{project.stack.join(", ")}</span>
+      <span class="col">
+        <span>{project.title}</span>
+        <span class="quiet">{project.kind}</span>
+      </span>
+      <span class="col">
+        <span>{project.context}</span>
+        <span class="quiet">{project.stack.join(", ")}</span>
+      </span>
     </summary>
     <p class="info">{project.info}</p>
   </details>
@@ -41,8 +45,9 @@ const { project } = Astro.props;
     display: none;
   }
 
-  .year {
-    grid-row: span 2;
+  .col {
+    display: grid;
+    align-content: start;
   }
 
   .quiet {
