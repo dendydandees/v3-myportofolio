@@ -42,6 +42,7 @@ export const halfWidth = (photo: PhotoShape, narrow: boolean) =>
 /**
  * `x`, `y`: centre of a 1 U active frame. `hw`, `ah`: the active frame's half-width and height in U, eased across
  * the playhead. `before`, `after`: frames on either side of the playhead. `floor`: lowest y the collage reaches.
+ * `plate`: the title plate floating over the desktop collage.
  */
 export type Anchor = {
   x: number;
@@ -53,10 +54,14 @@ export type Anchor = {
   before: number;
   after: number;
   floor: number;
+  plate: Box | null;
 };
+type Box = { x: number; y: number; w: number; h: number };
 export type Seat = { x: number; y: number; w: number; h: number; z: number; opacity: number };
 
 const GUTTER = 16;
+/** Most of a neighbour's on-stage area the title plate may cover. */
+const COVER = 0.15;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
 /** Centre and height in px of the integer seat `k`. */
@@ -93,14 +98,24 @@ export function seat(offset: number, photo: PhotoShape, anchor: Anchor, narrow: 
   const r = reach(narrow);
   const lo = narrow ? Math.max(-anchor.before, Math.min(-1, anchor.after - 2)) : -r;
   const hi = narrow ? lo + 2 : r;
+  const box = { x: lerp(a.cx, b.cx) - w / 2, y: lerp(a.cy, b.cy) - h / 2, w, h };
+  // Eased in over the first frame of travel, so the frame arriving at the active seat settles under the title smoothly.
+  if (anchor.plate) box.y += Math.min(1, Math.abs(offset)) * dodge(box, anchor.plate, anchor.width);
   return {
-    x: lerp(a.cx, b.cx) - w / 2,
-    y: lerp(a.cy, b.cy) - h / 2,
-    w,
-    h,
+    ...box,
     z: 100 - Math.round(Math.abs(offset) * 10),
     opacity: clamp(1 - Math.max(0, lo - offset, offset - hi), 0, 1),
   };
+}
+
+/** Vertical shift that leaves at most COVER of the box's on-stage area under the plate: up if it sits above the plate's middle, down otherwise. */
+function dodge(box: Box, plate: Box, width: number) {
+  const seen = Math.min(box.x + box.w, width) - Math.max(box.x, 0);
+  const under = Math.max(0, Math.min(box.x + box.w, plate.x + plate.w) - Math.max(box.x, plate.x)) / seen;
+  if (seen <= 0 || under <= COVER) return 0;
+  const keep = (box.h * COVER) / under;
+  if (box.y + box.h / 2 < plate.y + plate.h / 2) return Math.min(0, plate.y + keep - box.y - box.h);
+  return Math.max(0, plate.y + plate.h - keep - box.y);
 }
 
 export function stripCentres(photos: Pick<Photo, "width" | "height">[], thumbH: number, gap: number) {

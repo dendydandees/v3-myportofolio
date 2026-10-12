@@ -67,13 +67,16 @@
       const top = 14 + titleH + 12;
       const floor = stripY - THUMB_H / 2 - 16;
       const u = Math.min((stageW - 56) / 1.78, (floor - top) / 1.8);
-      return { ...active, x: stageW / 2, y: top + u / 2, u, floor };
+      return { ...active, x: stageW / 2, y: top + u / 2, u, floor, plate: null };
     }
     const top = stageH * 0.09;
     const bottom = stripY - THUMB_H / 2 - 22;
     const u = Math.max(120, bottom - top);
     const half = (active.hw + 0.45) * u + 24;
-    return { ...active, x: Math.max(half, Math.min(stageW - half, playheadX)), y: bottom - u / 2, u, floor: bottom };
+    const bare = { ...active, x: Math.max(half, Math.min(stageW - half, playheadX)), y: bottom - u / 2, u, floor: bottom, plate: null };
+    const box = seat(0, current, bare, false);
+    const left = Math.max(12, Math.min(stageW - titleW - 12, box.x + Math.min(box.w * 0.4, u * 0.35) - titleW));
+    return { ...bare, plate: { x: left, y: box.y + u * 0.08, w: titleW, h: titleH } };
   });
 
   const visible = $derived.by(() => {
@@ -86,12 +89,7 @@
     return out;
   });
 
-  const titleStyle = $derived.by(() => {
-    if (narrow) return "";
-    const box = seat(0, current, anchor, false);
-    const left = Math.max(12, Math.min(stageW - titleW - 12, box.x + Math.min(box.w * 0.4, anchor.u * 0.35) - titleW));
-    return `transform: translate(${left}px, ${box.y + anchor.u * 0.08}px)`;
-  });
+  const titleStyle = $derived(anchor.plate ? `transform: translate(${anchor.plate.x}px, ${anchor.plate.y}px)` : "");
 
   let raf = 0;
   let lastT = 0;
