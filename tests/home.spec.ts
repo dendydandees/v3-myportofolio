@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { persona } from "../src/data/site";
 
 const EMAIL = "dendydharmawanq@gmail.com";
 
@@ -55,11 +56,38 @@ test("home renders the record, the clock and the contact path", async ({ page },
   expect(errors, "console and page errors").toEqual([]);
 });
 
+test("intro scrambles in while assistive tech reads the real text", async ({ page }) => {
+  const errors = collectErrors(page);
+  const reveal = page.locator(".intro .reveal");
+  const readable = persona.intro.map((line) => `- paragraph: ${line}`).join("\n");
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  expect(await reveal.ariaSnapshot(), "real text from first paint").toBe(readable);
+
+  const cipher = reveal.locator('[aria-hidden="true"]');
+  await expect(cipher.first(), "scramble runs without html-in-canvas").toBeAttached();
+  expect(await cipher.first().textContent(), "cipher is showing").not.toBe(persona.intro[0]);
+  expect(await reveal.ariaSnapshot(), "cipher stays out of the accessibility tree").toBe(readable);
+  const height = () => reveal.evaluate((el) => el.getBoundingClientRect().height);
+  const scrambledHeight = await height();
+
+  await page.waitForTimeout(1500);
+  await expect(cipher).toHaveCount(0);
+  await expect(reveal.locator("p")).toHaveText([...persona.intro]);
+  expect(await height(), "cipher wraps exactly like the real text").toBe(scrambledHeight);
+  expect(errors, "console and page errors").toEqual([]);
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("all content is visible without the load sequence", async ({ page }) => {
     const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.querySelector(".intro .reveal [aria-hidden]")) (window as { cipherSeen?: boolean }).cipherSeen = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
     await page.goto("/");
 
     const animated = page.locator(".in");
@@ -69,6 +97,8 @@ test.describe("reduced motion", () => {
       await expect(element).toHaveCSS("opacity", "1");
     }
     for (const line of await page.locator(".intro .reveal p").all()) await expect(line).toBeVisible();
+    await page.locator("astro-island:not([ssr]) .intro").waitFor({ state: "attached" });
+    expect(await page.evaluate(() => (window as { cipherSeen?: boolean }).cipherSeen), "no scramble under reduced motion").toBeUndefined();
     for (const entry of await page.locator("[data-work-entry], [data-archive-row]").all()) {
       await entry.scrollIntoViewIfNeeded();
       await expect(entry).toBeVisible();
