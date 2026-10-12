@@ -1,0 +1,719 @@
+<script lang="ts">
+  import { onMount, tick } from "svelte";
+  import type { Photo } from "../../lib/photos";
+  import RetroDither, { supportsHtmlInCanvas } from "../canvasui/RetroDither.svelte";
+  import { centreAt, reach, seat, stripCentres } from "./geometry";
+
+  let { photos }: { photos: Photo[] } = $props();
+
+  const THUMB_H = 44;
+  const GAP = 2;
+  const last = $derived(photos.length - 1);
+  const total = $derived(String(photos.length));
+  const strip = $derived(stripCentres(photos, THUMB_H, GAP));
+
+  type Mode = "scrub" | "viewing";
+  // index: target frame, fractional only while the strip is being dragged. position: eased toward index.
+  const view = $state({ index: 0, position: 0, mode: "scrub" as Mode });
+
+  const clamp = (n: number) => Math.max(0, Math.min(last, n));
+  const active = $derived(clamp(Math.round(view.position)));
+  const target = $derived(clamp(Math.round(view.index)));
+  const current = $derived(photos[active]);
+
+  let vw = $state(1440);
+  let stageW = $state(1344);
+  let stageH = $state(900);
+  let barH = $state(56);
+  let titleW = $state(0);
+  let reduced = false;
+  let lens = $state(false);
+
+  let dialog: HTMLDialogElement;
+  let viewButton: HTMLButtonElement;
+  let stripEl: HTMLDivElement;
+
+  const narrow = $derived(vw < 900);
+
+  const stripY = $derived(narrow ? stageH - barH - 16 - THUMB_H / 2 : stageH / 2);
+  const playheadX = $derived.by(() => {
+    if (narrow) return stageW / 2;
+    const first = strip.centres[0];
+    const tail = strip.total - strip.centres[last];
+    return first + (view.position / last) * (stageW - first - tail);
+  });
+  const stripX = $derived(playheadX - centreAt(strip.centres, view.position));
+
+  const anchor = $derived.by(() => {
+    if (narrow) {
+      // Leave the top band to the title, centre the frame in what remains above the strip.
+      const top = 104;
+      const room = stripY - THUMB_H / 2 - 16 - top;
+      const u = Math.min((stageW - 56) / 1.78, room / 2);
+      return { x: stageW / 2, y: top + room / 2, u };
+    }
+    const top = stageH * 0.09;
+    const bottom = stripY - THUMB_H / 2 - 22;
+    const u = Math.max(120, bottom - top);
+    const half = 0.89 * u + 24;
+    return { x: Math.max(half, Math.min(stageW - half, playheadX)), y: bottom - u / 2, u };
+  });
+
+  const visible = $derived.by(() => {
+    const r = reach(narrow) + 1;
+    const out: { photo: Photo; i: number; box: ReturnType<typeof seat> }[] = [];
+    for (let i = Math.max(0, Math.ceil(view.position - r)); i <= Math.min(last, Math.floor(view.position + r)); i++) {
+      const box = seat(i - view.position, photos[i], anchor, narrow);
+      if (box.opacity > 0) out.push({ photo: photos[i], i, box });
+    }
+    return out;
+  });
+
+  const titleStyle = $derived.by(() => {
+    if (narrow) return "";
+    const box = seat(0, current, anchor, false);
+    const left = Math.max(12, Math.min(stageW - titleW - 12, box.x + Math.min(box.w * 0.4, anchor.u * 0.35) - titleW));
+    return `transform: translate(${left}px, ${box.y + anchor.u * 0.08}px)`;
+  });
+
+  let raf = 0;
+  let lastT = 0;
+
+  function frame(now: number) {
+    const dt = Math.min(now - lastT, 64) / 1000;
+    lastT = now;
+    const gap = view.index - view.position;
+    if (Math.abs(gap) < 0.002) {
+      view.position = view.index;
+      raf = 0;
+      settle();
+      return;
+    }
+    view.position += gap * (1 - Math.exp(-dt * 9));
+    raf = requestAnimationFrame(frame);
+  }
+
+  function kick() {
+    if (reduced) {
+      view.position = view.index;
+      settle();
+      return;
+    }
+    if (raf) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  // URL follows only settled frames: replaceState on every scrubbed frame trips Chrome's navigation throttle.
+  function settle() {
+    if (view.index !== Math.round(view.index)) return;
+    const url = new URL(location.href);
+    const id = photos[target].id;
+    if (url.searchParams.get("frame") === id) return;
+    url.searchParams.set("frame", id);
+    history.replaceState(history.state, "", url);
+  }
+
+  function go(i: number) {
+    view.index = clamp(i);
+    kick();
+  }
+
+  async function step(n: number) {
+    const hadFocus = stripEl.contains(document.activeElement);
+    go(target + n);
+    if (!hadFocus) return;
+    await tick();
+    (stripEl.children[target] as HTMLElement).focus({ preventScroll: true });
+  }
+
+  function openViewer() {
+    view.mode = "viewing";
+    dialog.showModal();
+  }
+
+  function onClose() {
+    view.mode = "scrub";
+    viewButton.focus();
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const moves: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 5, PageUp: -5 };
+    if (e.key in moves) step(moves[e.key]);
+    else if (e.key === "Home") step(-target);
+    else if (e.key === "End") step(last - target);
+    else return;
+    e.preventDefault();
+  }
+
+  let wheelAcc = 0;
+  let wheelIdle = 0;
+  function onWheel(e: WheelEvent) {
+    if (view.mode === "viewing") return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stageH : 1;
+    const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+    wheelAcc += d;
+    clearTimeout(wheelIdle);
+    wheelIdle = window.setTimeout(() => (wheelAcc = 0), 220);
+    const steps = Math.trunc(wheelAcc / 70);
+    if (!steps) return;
+    wheelAcc -= steps * 70;
+    go(target + steps);
+  }
+
+  // Once a strip drag captures the pointer, the trailing click lands on the stage, not on a thumb.
+  let gesture: { id: number; x: number; y: number; from: number; onStrip: boolean; dragging: boolean } | null = null;
+
+  function onPointerDown(e: PointerEvent) {
+    if (e.button !== 0) return;
+    const onStrip = Boolean((e.target as Element).closest(".strip"));
+    gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, from: view.index, onStrip, dragging: false };
+  }
+
+  function onPointerMove(e: PointerEvent) {
+    if (!gesture || e.pointerId !== gesture.id || !gesture.onStrip) return;
+    const dx = e.clientX - gesture.x;
+    if (!gesture.dragging && Math.abs(dx) < 6) return;
+    if (!gesture.dragging) {
+      gesture.dragging = true;
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    }
+    // Grab the film: the strip tracks the pointer 1:1, so divide by how far it shifts per frame.
+    const perFrame = narrow ? strip.total / photos.length : Math.max(8, (strip.total - stageW) / last);
+    view.index = clamp(gesture.from - dx / perFrame);
+    kick();
+  }
+
+  function onPointerUp(e: PointerEvent) {
+    if (!gesture || e.pointerId !== gesture.id) return;
+    const dx = e.clientX - gesture.x;
+    const dy = e.clientY - gesture.y;
+    if (gesture.dragging) {
+      go(Math.round(view.index));
+    } else if (!gesture.onStrip && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      go(target + (dx < 0 ? 1 : -1));
+    }
+    gesture = null;
+  }
+
+  onMount(() => {
+    reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lens = !reduced && matchMedia("(pointer: fine)").matches && supportsHtmlInCanvas();
+    const wanted = photos.findIndex((p) => p.id === new URL(location.href).searchParams.get("frame"));
+    if (wanted > 0) view.index = view.position = wanted;
+    addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      removeEventListener("wheel", onWheel);
+      cancelAnimationFrame(raf);
+    };
+  });
+</script>
+
+<svelte:window bind:innerWidth={vw} onkeydown={onKey} />
+
+{#snippet collage()}
+  <div class="collage" aria-hidden="true">
+    {#each visible as { photo, i, box } (photo.id)}
+      <div
+        class="frame"
+        style:transform="translate({box.x}px, {box.y}px)"
+        style:width="{box.w}px"
+        style:height="{box.h}px"
+        style:z-index={box.z}
+        style:opacity={box.opacity}
+        style:background-image="url({photo.thumb})"
+        style:view-transition-name={i === active ? `frame-${photo.id}` : null}
+      >
+        {#if Math.abs(i - target) <= 1}
+          <img src={photo.large} alt="" fetchpriority={i === target ? "high" : "auto"} decoding="async" />
+        {/if}
+      </div>
+    {/each}
+  </div>
+{/snippet}
+
+<main class="room">
+  <header class="rail rail-l">
+    <span>Dendy Dharmawan</span>
+    <h1>Photographs</h1>
+  </header>
+
+  <nav class="rail rail-r" aria-label="Site">
+    <a href="/">Index</a>
+    <span class="count">{total} frames</span>
+  </nav>
+
+  <div
+    class="stage"
+    bind:clientWidth={stageW}
+    bind:clientHeight={stageH}
+    onpointerdown={onPointerDown}
+    onpointermove={onPointerMove}
+    onpointerup={onPointerUp}
+    onpointercancel={() => (gesture = null)}
+    role="presentation"
+  >
+    <div class="playhead" style:transform="translateX({playheadX}px)" aria-hidden="true"></div>
+
+    {#if lens}
+      <RetroDither
+        class="lens"
+        radius={0.16}
+        softness={0.7}
+        pixelSize={2}
+        levels={3}
+        darkColor={[0.114, 0.114, 0.106]}
+        lightColor={[0.925, 0.925, 0.91]}
+        colorize={0.9}
+        contrast={0.7}
+        strength={0.9}
+        trail={0.2}
+        degauss={0}
+        followSpeed={6}
+      >
+        {@render collage()}
+      </RetroDither>
+    {:else}
+      {@render collage()}
+    {/if}
+
+    <p class="title" style={titleStyle} bind:clientWidth={titleW} aria-hidden="true">
+      <span class="name">{current.title}</span><sup>{current.id}</sup>
+      {#if current.place}<span class="place">{current.place}</span>{/if}
+    </p>
+
+    <div class="strip" role="group" aria-label="Frames" style:top="{stripY - THUMB_H / 2}px">
+      <div class="track" bind:this={stripEl} style:transform="translateX({stripX}px)">
+        {#each photos as photo, i (photo.id)}
+          <button
+            type="button"
+            class="thumb"
+            style:width="{strip.widths[i]}px"
+            aria-current={i === target ? "true" : undefined}
+            tabindex={i === target ? 0 : -1}
+            onclick={() => go(i)}
+          >
+            <img src={photo.thumb} alt={photo.title} width={strip.widths[i]} height={THUMB_H} draggable="false" />
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <div class="cursor" style:transform="translateX({playheadX}px)" style:top="{stripY - THUMB_H / 2 - 12}px" aria-hidden="true"></div>
+
+    <footer class="bar" bind:clientHeight={barH}>
+      <p class="readout" aria-live="polite">
+        <span class="index">{current.id} / {total}</span>
+        <span class="bar-name">
+          <span data-testid="active-title">{current.title}</span>
+          {#if current.place}<span class="bar-place">{current.place}</span>{/if}
+        </span>
+      </p>
+      <button type="button" class="view" bind:this={viewButton} onclick={openViewer}>View frame</button>
+    </footer>
+  </div>
+
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+  <dialog class="viewer" bind:this={dialog} onclose={onClose} onclick={() => dialog.close()} aria-label={current.title}>
+    <figure>
+      <img src={current.large} alt={current.title} width={current.width} height={current.height} />
+      <figcaption>
+        <span>{current.id}</span>
+        <span class="viewer-title">{current.title}</span>
+        {#if current.place}<span>{current.place}</span>{/if}
+      </figcaption>
+    </figure>
+    <button type="button" class="close" autofocus onclick={() => dialog.close()}>Close</button>
+  </dialog>
+</main>
+
+<style>
+  .room {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    grid-template-areas: "l s r";
+    overflow: clip;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .rail {
+    margin: 12px 0;
+    width: 28px;
+    background: var(--ink);
+    color: var(--stone);
+    font-size: var(--text-s);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    line-height: 1;
+  }
+
+  .rail-l {
+    grid-area: l;
+    justify-self: end;
+    transform: rotate(180deg);
+    flex-direction: row-reverse;
+  }
+
+  .rail-r {
+    grid-area: r;
+    justify-self: start;
+  }
+
+  .rail a {
+    text-decoration-color: var(--sulfur);
+  }
+
+  .rail a:focus-visible {
+    color: var(--ink);
+  }
+
+  .stage {
+    grid-area: s;
+    position: relative;
+    overflow: clip;
+    touch-action: none;
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) 0);
+    background-size: 100% 12.5%;
+  }
+
+  .stage :global(.lens),
+  .collage {
+    position: absolute !important;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .collage {
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: var(--rule);
+    background-size: cover;
+    background-position: center;
+    will-change: transform;
+  }
+
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .title {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 0.08em 0.18em 0.02em;
+    background: var(--stone);
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 1rem + 3.1vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    pointer-events: none;
+  }
+
+  .title sup {
+    font-family: var(--mono);
+    font-size: var(--text-s);
+    letter-spacing: 0.04em;
+    vertical-align: top;
+    margin-left: 0.3em;
+    line-height: 1.6;
+  }
+
+  .place {
+    font-family: var(--mono);
+    font-size: var(--text-m);
+    letter-spacing: 0.02em;
+    color: var(--ink-quiet);
+    margin-left: 1.2em;
+    vertical-align: 0.4em;
+  }
+
+  .strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 44px;
+    z-index: 3;
+    overflow: clip;
+    cursor: grab;
+  }
+
+  .strip:active {
+    cursor: grabbing;
+  }
+
+  .track {
+    display: flex;
+    gap: 2px;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .thumb {
+    flex: none;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: var(--rule);
+    cursor: inherit;
+    position: relative;
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.85) contrast(0.95);
+    opacity: 0.8;
+    transition:
+      filter 0.4s var(--ease-out),
+      opacity 0.4s var(--ease-out);
+  }
+
+  .thumb:hover img,
+  .thumb[aria-current] img {
+    filter: none;
+    opacity: 1;
+  }
+
+  .thumb:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+
+  .playhead,
+  .cursor {
+    position: absolute;
+    left: -0.5px;
+    width: 1px;
+    background: var(--sulfur);
+    pointer-events: none;
+  }
+
+  /* The line runs behind the prints; the cursor redraws it over the strip. */
+  .playhead {
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .cursor {
+    height: 68px;
+    z-index: 4;
+  }
+
+  .playhead::before,
+  .playhead::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    width: 11px;
+    height: 8px;
+    background: var(--sulfur);
+  }
+
+  .playhead::before {
+    top: 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .playhead::after {
+    bottom: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12.5%;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 0 clamp(24px, 6vw, 112px);
+  }
+
+  .readout {
+    display: grid;
+    grid-template-columns: minmax(12ch, 1fr) minmax(0, 2fr);
+    column-gap: 24px;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .bar-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-place {
+    color: var(--ink-quiet);
+    margin-left: 3ch;
+  }
+
+  .view {
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 8px 0;
+    cursor: pointer;
+    text-decoration: underline 1px var(--ink);
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 0.3s var(--ease-out);
+  }
+
+  .view:hover {
+    text-decoration-color: var(--sulfur);
+    text-decoration-thickness: 2px;
+  }
+
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--stone);
+    color: var(--ink);
+    cursor: zoom-out;
+  }
+
+  .viewer::backdrop {
+    background: var(--stone);
+  }
+
+  .viewer figure {
+    height: 100%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 16px;
+    padding: 56px var(--gutter) 28px;
+  }
+
+  .viewer img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    align-self: center;
+    object-fit: contain;
+  }
+
+  .viewer figcaption {
+    display: flex;
+    gap: 2.5em;
+    font-size: var(--text-s);
+    letter-spacing: 0.04em;
+    color: var(--ink-quiet);
+  }
+
+  .viewer-title {
+    color: var(--ink);
+  }
+
+  .close {
+    position: absolute;
+    top: 16px;
+    right: var(--gutter);
+    font: inherit;
+    font-size: var(--text-s);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+
+  @media (max-width: 899px) {
+    .room {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "l r" "s s";
+    }
+
+    .rail {
+      writing-mode: horizontal-tb;
+      transform: none;
+      flex-direction: row;
+      width: auto;
+      height: 44px;
+      margin: 0;
+      padding: 0 16px;
+      gap: 12px;
+      justify-self: stretch;
+    }
+
+    .rail-l {
+      justify-content: flex-start;
+    }
+
+    .rail-l h1::before {
+      content: "/ ";
+    }
+
+    .rail-r .count {
+      display: none;
+    }
+
+    .title {
+      transform: none;
+      left: 16px;
+      top: 14px;
+      max-width: calc(100% - 32px);
+      font-size: 1.875rem;
+      padding: 0 0.1em 0 0;
+    }
+
+    .title .place {
+      display: block;
+      margin: 6px 0 0;
+    }
+
+    .bar {
+      height: auto;
+      min-height: 56px;
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--rule);
+      background: var(--stone);
+    }
+
+    .readout {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 12px;
+    }
+
+    .bar-place {
+      display: none;
+    }
+  }
+</style>
