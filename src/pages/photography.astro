@@ -1,0 +1,10 @@
+---
+import Base from "../layouts/Base.astro";
+import { loadPhotos } from "../lib/photos";
+
+const photos = await loadPhotos();
+---
+
+<Base title="Photographs, Dendy Dharmawan" description="Photographs from East Java and beyond.">
+  <main>{photos.length} frames</main>
+</Base>

@@ -1,0 +1,8 @@
+# v3-portfolio
+
+Personal site of Dendy Dharmawan. Astro + Svelte islands, static output.
+
+- `npm run dev` starts the dev server.
+- `npm run build` writes the static site to `dist/`.
+- Content lives in `src/data/site.ts`; photographs in `src/assets/photos/`.
+- `src/components/canvasui/` holds Canvas UI effects copied from its registry (canvasui.dev). Effects built on html-in-canvas run only in supporting Chrome builds and fall back to plain HTML.

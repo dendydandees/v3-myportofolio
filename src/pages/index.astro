@@ -1,0 +1,8 @@
+---
+import Base from "../layouts/Base.astro";
+import { persona } from "../data/site";
+---
+
+<Base title={`${persona.name}, ${persona.role}`} description={persona.tagline}>
+  <main>{persona.name}</main>
+</Base>
