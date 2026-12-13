@@ -1,4 +1,4 @@
-# v3-portfolio
+# v3-myportofolio
 
 Personal site of Dendy Dharmawan. Astro + Svelte islands, static output.
 
