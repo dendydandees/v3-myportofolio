@@ -101,7 +101,7 @@
 <style>
   .intro {
     display: grid;
-    font-size: var(--text-l);
+    font-size: var(--type-headline);
     line-height: 1.45;
     text-wrap: pretty;
   }

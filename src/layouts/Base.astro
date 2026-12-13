@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Canvas from "../components/canvasui/Canvas.svelte";
 
 interface Props {
   title: string;
@@ -22,5 +23,19 @@ const { title, description } = Astro.props;
   </head>
   <body>
     <slot />
+    <Canvas
+      client:idle
+      fixed
+      layer="foreground"
+      preset="paper"
+      color="#ECECE8"
+      shadow="#8F8F82"
+      strength={0.65}
+      tint={0.08}
+      roughness={0.5}
+      fiber={0.55}
+      wrinkles={0.35}
+      interactive
+    />
   </body>
 </html>

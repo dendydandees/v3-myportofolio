@@ -14,17 +14,32 @@ typography:
     fontWeight: 400
     lineHeight: 1
     letterSpacing: "-0.01em"
+  identity:
+    fontFamily: "Fragment Mono, ui-monospace, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.55
   headline:
     fontFamily: "Fragment Mono, ui-monospace, monospace"
     fontSize: "clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem)"
     fontWeight: 400
     lineHeight: 1.45
+  entry:
+    fontFamily: "Fragment Mono, ui-monospace, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.55
   body:
     fontFamily: "Fragment Mono, ui-monospace, monospace"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.55
     fontFeature: "\"tnum\" 1"
+  metadata:
+    fontFamily: "Fragment Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.55
   label:
     fontFamily: "Fragment Mono, ui-monospace, monospace"
     fontSize: "0.75rem"
@@ -84,14 +99,14 @@ components:
 
 **Creative North Star: "The Ledger and the Contact Sheet"**
 
-The system is a record, not a pitch. Everything sits on a pale stone ground in near-black ink, set in one monospace face at one weight, at small sizes, with tabular figures. Hierarchy comes from position, column, and quiet-ink labels instead of size or weight. The page reads like a ledger: an index card held still on the left, a single column of entries on the right, hairlines between records.
+The system is a record, not a pitch. Everything sits on a pale stone ground in near-black ink, set in one monospace face with tabular figures. Body copy stays at 13px; a restrained 600 weight marks identity and titles, while size, position, columns, and quiet ink do the rest. The page reads like a ledger: an index card held still on the left, a single column of entries on the right, hairlines between records.
 
-One mineral accent, a Kawah Ijen sulfur yellow, does all the signalling: selection, hover underline, focus fill, the clock's tick, the photography playhead. It never carries text. The photography room borrows the darkroom: ink side rails like a film carrier, the stage ruled into eighths like a contact sheet, a thin strip of frames scrubbed by a sulfur playhead, and one display serif, Gloock, used only for frame titles.
+One mineral accent, a Kawah Ijen sulfur yellow, does all the signalling: selection, hover underline, focus fill, the clock's tick, the photography playhead. It never carries text. The photography room borrows the darkroom: ink side rails like a film carrier, the desktop stage ruled into eighths like a contact sheet, a thin strip of frames scrubbed by a sulfur playhead, and one display serif, Gloock, used only for frame titles. On phones, one contained full-screen print replaces the collage; the contact strip stays at the bottom, with horizontal swipe navigation.
 
 Depth is never simulated. Things overlap, as prints overlap on a table, but nothing casts a shadow and nothing has a rounded corner. Motion is short and eased out hard: type wipes in, underlines thicken, the collage re-lays itself toward the playhead. Every motion has a reduced-motion branch whose end state is the complete page.
 
 **Key Characteristics:**
-- One monospace face, one weight; size and weight barely change.
+- One monospace face; 400 for body copy, 600 for identity and titles.
 - Stone ground, ink text, quiet-ink labels, 14% ink hairlines.
 - Sulfur is a signal, never text and never a surface.
 - Square corners, no shadows, no cards.
@@ -124,14 +139,19 @@ A warm, near-monochrome mineral palette: grey stone and soft black ink, struck o
 **Character:** A plain, slightly mechanical monospace carries everything, like a typed index. Gloock is the one high-contrast voice, given only to the names of photographs, so a frame title reads like a caption set in a print annual.
 
 ### Hierarchy
-- **Display** (Gloock 400, `clamp(2.5rem, 1rem + 3.1vw, 4rem)`, line-height 1, -0.01em; 1.875rem below 900px): photograph titles only, on a stone plate, with the frame id as a monospace superscript and the place in quiet ink beside it.
-- **Headline** (Fragment Mono 400, `clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem)`, line-height 1.45): the only larger monospace size. The home intro and the closing email address.
-- **Body** (Fragment Mono 400, 0.8125rem, line-height 1.55, tabular figures): everything else, including section heads (`Work (6)`), company names, and readouts. The record column caps at 64ch.
+- **Display** (Gloock 400, `clamp(2.5rem, 1rem + 3.1vw, 4rem)` on desktop; 1.875rem below 900px, line-height 1, -0.01em): photograph titles only, on a stone plate.
+- **Identity** (Fragment Mono 600, 0.8125rem): the name at the top of the home index.
+- **Headline** (Fragment Mono 400, `clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem)`): the home intro and closing email address.
+- **Entry** (Fragment Mono 600, 0.8125rem): section, company, and Archive titles.
+- **Body** (Fragment Mono 400, 0.8125rem, line-height 1.55, tabular figures): descriptive copy and values. The record column caps at 64ch.
+- **Metadata** (Fragment Mono 400, 0.75rem): film-rail labels, frame ids, and viewer captions.
+
+Fragment Mono ships at weight 400 only; the selected 600 weight is synthesized by the browser for the title roles.
 - **Label** (Fragment Mono 400, 0.75rem, 0.14em, uppercase, line-height 1): edge print on the photography rails and the viewer's Close control. Nowhere else.
 - **Caption** (Fragment Mono 400, 0.75rem, 0.04em): frame-id superscripts and the viewer figcaption.
 
 ### Named Rules
-**The One Voice Rule.** Fragment Mono at a single weight is the whole page. No bold, no italic, no size beyond the headline step. Emphasis is position, column, or quiet ink.
+**The One Voice Rule.** Fragment Mono carries supporting text throughout: 400 for body copy and a restrained 600 for identity and titles. Size, position, columns, and quiet ink provide the remaining hierarchy.
 
 **The Period Label Rule.** Record labels end in a period and sit in an 8ch quiet-ink column: `Role.` `Info.` `Stack.` `Where.` `When.`
 
@@ -143,7 +163,7 @@ Home is a two-part ledger. At 900px and up the page is a grid of 15% / 35% / rem
 
 Rhythm is generous between records and tight within them: 6rem between sections, 2.5rem between a section head and its first entry and between index blocks, 3rem between work entries, 0.6rem between definition rows. Columns inside records are measured in `ch` (an 8ch label column, a 2ch indent, a 6ch year column in the archive), which keeps the monospace grid honest.
 
-The photography room is a fixed full-viewport grid: a 48px rail track each side and a stage between. The stage is ruled with hairlines at every eighth of its height; the 44px strip of frames crosses it, thumbnails 2px apart, edge to edge between the rails; the bottom eighth holds the readout bar. Below 900px the rails become a 44px top bar, the strip drops to the bottom, and the readout becomes an ink bar.
+The desktop photography room is a fixed full-viewport grid: a 48px rail track each side and a stage between. The stage is ruled with hairlines at every eighth of its height; the 44px strip of frames crosses it, thumbnails 2px apart, edge to edge between the rails; the bottom eighth holds the readout bar. Below 900px, one contained full-screen photo replaces the collage while the 44px contact strip stays just above the ink readout bar. The 44px rail remains as an ink overlay; swipe left for the next frame, right for the previous one, or tap a thumbnail.
 
 ## Elevation & Depth
 
@@ -177,13 +197,13 @@ Two rows in the same 8ch label grid: the home city with `hh:mm:ss` and zone, the
 28px ink bands inset 12px from the viewport edge, stone text in the uppercase label style, set vertically: name and room title on the left (read bottom to top), the index link and frame count on the right. Below 900px they become one horizontal 44px ink bar.
 
 ### Contact Strip and Playhead
-A 44px band of thumbnails, 2px apart, desaturated (grayscale 0.85, opacity 0.8) until hovered or current. The playhead is a 1px full-height sulfur line with triangle caps top and bottom. Wheel, scroll, drag, arrow keys and clicks all move it, and the collage eases toward it. A focused thumbnail takes a 2px ink outline at a 2px offset, because a sulfur fill would sit invisible behind the image.
+The 44px strip uses thumbnails 2px apart, desaturated (grayscale 0.85, opacity 0.8) until hovered or current. On desktop, the playhead is a 1px full-height sulfur line with triangle caps top and bottom; wheel, scroll, drag, arrow keys and clicks move it, and the collage eases toward it. On phones, the same strip sits just above the readout bar with a short sulfur cursor; swipe or tap a thumbnail to change frames. A focused thumbnail takes a 2px ink outline at a 2px offset, because a sulfur fill would sit invisible behind the image.
 
 ### Title Plate
 The active frame's Gloock title on a stone plate that sits over the collage, with the frame id as superscript and the place in quiet ink.
 
 ### Frame Viewer
-A native full-screen dialog in stone, with the photo contained, a quiet caption line (id, title in ink, place) and an uppercase `Close` at the top right.
+On desktop, a native full-screen dialog in stone holds the photo contained, a quiet caption line (id, title in ink, place) and an uppercase `Close` at the top right. On mobile, the route itself shows one full-screen frame with swipe navigation and the filmstrip at the bottom.
 
 ### Effects
 Effects are enhancement layers over a complete plain page. The intro's Decrypt Reveal and the collage's Retro Dither lens run only where html-in-canvas exists (with a fine pointer for the reveal); elsewhere the intro does a short glyph scramble, or nothing under reduced motion. The doorway image is a 1-bit Bayer dither mapped to ink and stone, with the plain grayscale photo shown until the dither renders. Every effect is tuned to the palette: ink dark, stone light, no added color.
@@ -191,7 +211,7 @@ Effects are enhancement layers over a complete plain page. The intro's Decrypt R
 ## Do's and Don'ts
 
 ### Do:
-- **Do** set every surface in stone or ink, and every word in Fragment Mono at one weight unless it is a photograph title.
+- **Do** set every surface in stone or ink, and use Fragment Mono 400 for body copy and 600 only for identity and titles.
 - **Do** keep sulfur to selection, hover underline, focus fill, the clock tick and the playhead.
 - **Do** pair a sulfur focus fill with a 1px ink outline (3px offset); use a 2px ink outline on images.
 - **Do** measure record columns in `ch` and divide records with 1px hairlines.
@@ -201,7 +221,7 @@ Effects are enhancement layers over a complete plain page. The intro's Decrypt R
 ### Don't:
 - **Don't** set text in sulfur, fill a surface with it, or use it as the only focus signal.
 - **Don't** use Gloock on the home page or for anything that is not a photograph title.
-- **Don't** add bold, italic, or new type sizes; hierarchy is position and quiet ink.
+- **Don't** add arbitrary sizes, weights beyond the documented 600, or italic; use the documented roles, position, and quiet ink.
 - **Don't** use box-shadow, rounded corners, cards, or bordered boxes.
 - **Don't** use decorative icons or section numbers; counts in headings name real items only.
 - **Don't** let the uppercase tracked label spread beyond the film rails and the viewer's Close.

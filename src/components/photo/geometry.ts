@@ -9,16 +9,17 @@ type Slot = { side: -1 | 1; dx: number; dy: number; h: number };
 /**
  * Keyed by offset from active. Sides alternate, so following frames alone fill both flanks at the start of the
  * strip and preceding frames alone at the end; offsets 1 and 2 (and -1, -2) always overlap the active frame.
+ * As the playhead advances each photo glides seat to seat through this table, so the collage keeps rolling.
  */
 const WIDE: Record<number, Slot> = {
-  [-4]: { side: 1, dx: 0.55, dy: 0.06, h: 0.34 },
-  [-3]: { side: -1, dx: -0.4, dy: 1.06, h: 0.42 },
-  [-2]: { side: 1, dx: 0.02, dy: 0.34, h: 0.4 },
-  [-1]: { side: -1, dx: 0.06, dy: -0.3, h: 0.42 },
-  1: { side: 1, dx: 0.04, dy: -0.26, h: 0.52 },
-  2: { side: -1, dx: 0, dy: 0.22, h: 0.48 },
-  3: { side: 1, dx: -0.3, dy: 1.02, h: 0.5 },
-  4: { side: -1, dx: 0.5, dy: -0.2, h: 0.3 },
+  [-4]: { side: 1, dx: 0.55, dy: -0.32, h: 0.34 },
+  [-3]: { side: -1, dx: -0.4, dy: 0.68, h: 0.42 },
+  [-2]: { side: 1, dx: 0.02, dy: -0.04, h: 0.4 },
+  [-1]: { side: -1, dx: 0.06, dy: -0.68, h: 0.42 },
+  1: { side: 1, dx: 0.04, dy: -0.64, h: 0.52 },
+  2: { side: -1, dx: 0, dy: -0.16, h: 0.48 },
+  3: { side: 1, dx: -0.3, dy: 0.64, h: 0.5 },
+  4: { side: -1, dx: 0.5, dy: -0.58, h: 0.3 },
 };
 
 /**
@@ -33,7 +34,7 @@ type PhotoShape = Pick<Photo, "orientation" | "width" | "height">;
 
 /** The active frame's height in units of U. A tall one grows away from its fixed edge: down from the title on phones, up from the strip on desktop. */
 export const activeHeight = (photo: PhotoShape, narrow: boolean) =>
-  photo.orientation === "landscape" ? 1 : narrow ? 1.8 : 1.15;
+  photo.orientation === "landscape" ? 1 : narrow ? 1.8 : 1.4;
 
 /** Half the active frame's width, in units of U. */
 export const halfWidth = (photo: PhotoShape, narrow: boolean) =>
@@ -69,7 +70,7 @@ function place(k: number, photo: PhotoShape, anchor: Anchor, narrow: boolean) {
   const { x, y, u } = anchor;
   if (k === 0) {
     const h = activeHeight(photo, narrow) * u;
-    return { cx: x, cy: narrow ? y - u / 2 + h / 2 : y + u / 2 - h / 2, h };
+    return { cx: x, cy: narrow ? y - u / 2 + h / 2 : y, h };
   }
   if (narrow) {
     const side = NARROW[clamp(k, -2, 2)];

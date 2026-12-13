@@ -3,16 +3,14 @@ export type YearMonth = `${number}-${"01" | "02" | "03" | "04" | "05" | "06" | "
 export const persona = {
   name: "Dendy Dharmawan",
   role: "Software Engineer",
-  current: { title: "Head of Technology", company: "Fisiohome" },
   city: "Jember",
   country: "Indonesia",
   timeZone: "Asia/Jakarta",
   email: "dendydharmawanq@gmail.com",
-  availability: "Open to select freelance",
-  tagline: "I build software that feels fast, reliable, and clean.",
+  availability: "Open to freelance — selectively",
   intro: [
-    "I engineer resilient systems and obsess over the 1% of interface that users actually feel.",
-    "Then I step outside and photograph the East Java that raised me.",
+    "Software engineer in Jember, Indonesia. I have shipped products for teams in Singapore, Australia, and Indonesia — currently building at Fisiohome.",
+    "Off-duty, I photograph East Java.",
   ],
   links: [
     { label: "GitHub", href: "https://github.com/dendydandees" },
@@ -33,11 +31,11 @@ export type Work = {
 export const work: Work[] = [
   {
     company: "Fisiohome",
-    role: "Head of Technology",
+    role: "Software Engineer",
     start: "2024-10",
     end: "present",
     place: "Indonesia, remote",
-    info: "Lead engineering direction and technical strategy across the product org, setting standards and steering the roadmap end to end.",
+    info: "Lead engineering direction and technical strategy in telemedicine, setting standards and steering the roadmap end to end.",
     stack: ["Next.js", "Go Fiber", "Ruby on Rails"],
   },
   {
@@ -46,7 +44,7 @@ export const work: Work[] = [
     start: "2024-07",
     end: "2024-10",
     place: "Australia, remote",
-    info: "Shipped features across the logistics platform for a distributed Australian team, working remote from Indonesia.",
+    info: "Shipped features across end-to-end logistics — first mile, freight forwarding, customs, and last mile — for a distributed Australian team, working remote from Indonesia.",
     stack: ["Ruby on Rails", "Next.js", "Nest.js"],
   },
   {
@@ -55,7 +53,7 @@ export const work: Work[] = [
     start: "2024-01",
     end: "2024-07",
     place: "Singapore, remote",
-    info: "Guarded code quality and standards across the repo, optimised the app for speed and scale, and mentored contributors toward continuous improvement.",
+    info: "Guarded code quality and standards across end-to-end logistics — first mile to last mile — optimized the app for speed and scale, and mentored contributors toward continuous improvement.",
     stack: ["Ruby on Rails", "Remix.js", "Express.js"],
   },
   {
@@ -64,7 +62,7 @@ export const work: Work[] = [
     start: "2022-01",
     end: "2024-01",
     place: "Singapore, remote",
-    info: "Initiated and grew a repository of front-end projects for internal, external and partner clients, and kept frameworks and dependencies current over time.",
+    info: "Initiated and grew a repository of front-end projects for internal, external and partner clients in end-to-end logistics, and kept frameworks and dependencies current over time.",
     stack: ["Nuxt.js", "Ruby on Rails", "Express.js"],
   },
   {
@@ -73,7 +71,7 @@ export const work: Work[] = [
     start: "2021-09",
     end: "2021-12",
     place: "Indonesia",
-    info: "Built an internal web library to speed up form creation, plus a master-data management app used across web and embedded systems.",
+    info: "Built an internal web library to speed up form creation, plus a master-data app for centralized manufacturing data, used across web and embedded systems.",
     stack: ["Nuxt.js", "Nest.js"],
   },
   {
@@ -94,9 +92,14 @@ export type ArchiveProject = {
   context: string;
   stack: string[];
   info: string;
+  url?: string;
 };
 
 export const archive: ArchiveProject[] = [
+  { title: "ask-quota", year: 2026, kind: "Claude Code quota breakdown CLI", context: "Personal", stack: ["Go"], info: "Breaks your Claude Code quota down per task and project by reading local transcripts — no transcript text ever leaves the machine.", url: "https://github.com/dendydandees/ask-quota" },
+  { title: "lokabaku", year: 2026, kind: "Indonesian address normalizer", context: "Personal", stack: ["Go"], info: "Parses messy Indonesian addresses into structured JSON with Kemendagri/BPS wilayah codes and coordinates — offline, zero dependencies, no LLM.", url: "https://github.com/dendydandees/lokabaku" },
+  { title: "telisik", year: 2026, kind: "OSINT & infosec learning toolkit (planned)", context: "Personal", stack: ["Go", "Next.js"], info: "Planning stage — PRFAQ and plan written, no code yet. Goal: open-source intelligence and infosec techniques in the browser, a detection paired to every technique, files never leaving the device.", url: "https://github.com/dendydandees/telisik" },
+  { title: "Portfolio v3", year: 2026, kind: "Personal site", context: "Personal", stack: ["Astro", "Svelte"], info: "The third iteration of this site — Astro and Svelte, static output, with a separate room for the photographs.", url: "https://github.com/dendydandees/v3-portfolio" },
   { title: "Permisi Paket", year: 2021, kind: "Order tracking tool", context: "Personal", stack: ["Next.js"], info: "Check where every online order actually is, from one place." },
   { title: "Instant WhatsApp", year: 2021, kind: "Messaging utility", context: "Personal", stack: ["Vue.js"], info: "Message any number on WhatsApp without saving it to your contacts first." },
   { title: "Portfolio v2", year: 2021, kind: "Personal site", context: "Personal", stack: ["Nuxt.js", "PostgreSQL"], info: "The second iteration of this site." },

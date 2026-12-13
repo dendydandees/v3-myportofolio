@@ -4,40 +4,42 @@ import { archive, persona, photos, work } from "../data/site";
 import { loadPhotos } from "../lib/photos";
 import ArchiveRow from "../components/home/ArchiveRow.astro";
 import Clock from "../components/home/Clock.svelte";
-import Doorway from "../components/home/Doorway.svelte";
 import Intro from "../components/home/Intro.svelte";
+import PhotoRotator from "../components/home/PhotoRotator.svelte";
 import WorkEntry from "../components/home/WorkEntry.astro";
 
-const doorway = (await loadPhotos()).find((photo) => photo.id === "P-12");
-if (!doorway) throw new Error("Photo P-12 is missing from the archive");
+const loadedPhotos = await loadPhotos();
+// Portrait subset at one aspect ratio, so rotating never shifts the layout.
+const doorwayPhotos = ["P-12", "P-03", "P-06", "P-09", "P-15"]
+  .map((id) => loadedPhotos.find((photo) => photo.id === id))
+  .filter((photo): photo is NonNullable<typeof photo> => Boolean(photo));
+if (doorwayPhotos[0]?.id !== "P-12") throw new Error("Photo P-12 is missing from the archive");
 
-const places = ["Malang", "Kawah Ijen", "Surabaya", "Jakarta", "Bali"];
 const mailto = `mailto:${persona.email}`;
 const links = [...persona.links, { label: "Photography", href: "/photography" }];
 ---
 
-<Base title={`${persona.name}, ${persona.role}`} description={persona.tagline}>
+<Base title={`${persona.name}, ${persona.role}`} description={persona.intro[0]}>
   <div class="page">
     <header class="index">
       <div class="block">
         <div>
           <h1 class="in" style="--i: 0">{persona.name}</h1>
           <p class="in" style="--i: 1">{persona.role}</p>
-          <p class="in" style="--i: 2">{persona.current.title}, {persona.current.company}</p>
-          <p class="in quiet" style="--i: 3">{persona.city}, {persona.country}</p>
+          <p class="in quiet" style="--i: 2">{persona.city}, {persona.country}</p>
         </div>
-        <div class="in" style="--i: 4">
+        <div class="in" style="--i: 3">
           <Clock client:load place={persona.city} timeZone={persona.timeZone} zone="WIB" />
         </div>
-        <p class="in" style="--i: 5">{persona.availability}.</p>
+        <p class="in" style="--i: 4">{persona.availability}.</p>
       </div>
       <div class="block">
-        <nav aria-label="Elsewhere" class="in" style="--i: 6">
+        <nav aria-label="Elsewhere" class="in" style="--i: 5">
           <ul>
             {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
           </ul>
         </nav>
-        <p class="in" style="--i: 7"><a href={mailto}>{persona.email}</a></p>
+        <p class="in header-email" style="--i: 6"><a href={mailto}>{persona.email}</a></p>
       </div>
     </header>
 
@@ -46,45 +48,126 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
         <Intro client:load lines={persona.intro} />
       </div>
 
-      <section aria-labelledby="work">
-        <h2 id="work">Work ({work.length})</h2>
+      <section aria-labelledby="work" class="section-in" style="--i: 0">
+        <h2 id="work"><span data-scramble={`Work (${work.length})`}><span class="visually-hidden">Work ({work.length})</span><span aria-hidden="true" data-scramble-shown>Work ({work.length})</span></span></h2>
         {work.map((entry) => <WorkEntry entry={entry} />)}
       </section>
 
-      <section aria-labelledby="archive">
-        <h2 id="archive">Archive ({archive.length})</h2>
+      <section aria-labelledby="archive" class="section-in" style="--i: 1">
+        <h2 id="archive"><span data-scramble={`Archive (${archive.length})`}><span class="visually-hidden">Archive ({archive.length})</span><span aria-hidden="true" data-scramble-shown>Archive ({archive.length})</span></span></h2>
         <ul>
           {archive.map((project) => <ArchiveRow project={project} />)}
         </ul>
       </section>
 
-      <section aria-labelledby="photographs" class="photographs">
-        <h2 id="photographs">Photographs ({photos.length})</h2>
-        <a
-          href="/photography/P-12"
-          class="doorway"
-          tabindex="-1"
-          aria-hidden="true"
-          style="view-transition-name: frame-P-12"
-        >
-          <Doorway client:visible src={doorway.large} width={doorway.width} height={doorway.height} />
-        </a>
-        <p class="caption">
-          <span class="quiet">{doorway.id}</span>{" "}{doorway.title}, {doorway.place}.
-        </p>
-        <p>{places.join(", ")}.</p>
-        <p><a href="/photography/P-12">Enter the photographs</a></p>
+      <section aria-labelledby="photographs" class="photographs section-in" style="--i: 2">
+        <h2 id="photographs"><span data-scramble={`Photographs (${photos.length})`}><span class="visually-hidden">Photographs ({photos.length})</span><span aria-hidden="true" data-scramble-shown>Photographs ({photos.length})</span></span></h2>
+        <PhotoRotator client:visible photos={doorwayPhotos} />
       </section>
     </main>
 
     <footer class="close">
-      <p class="quiet">{persona.availability}. For a role or a build, write to</p>
-      <p class="email"><a href={mailto}>{persona.email}</a></p>
-      <ul class="links">
+      <p class="quiet" data-footer-line>{persona.availability}. For a role or a build, write to</p>
+      <p class="email" data-footer-line><a href={mailto}>{persona.email}</a></p>
+      <ul class="links" data-footer-line>
         {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
       </ul>
     </footer>
   </div>
+
+  <script is:inline>
+    // On mouse devices hover already peeks the info, so a mouse click must not also toggle it pinned.
+    document.addEventListener("click", (event) => {
+      const summary = event.target instanceof Element ? event.target.closest("[data-archive-row] summary") : null;
+      if (summary && event.detail > 0 && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        event.preventDefault();
+      }
+    });
+  </script>
+
+  <script is:inline>
+    (() => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("reveal-ready");
+      const entries = [...document.querySelectorAll("[data-work-entry]")];
+      entries.forEach((el, i) => el.style.setProperty("--d", `${i * 60}ms`));
+      const rows = [...document.querySelectorAll("[data-archive-row]")];
+      rows.forEach((el, i) => el.style.setProperty("--d", `${i * 40}ms`));
+      const footerLines = [...document.querySelectorAll("[data-footer-line]")];
+      footerLines.forEach((el, i) => el.style.setProperty("--d", `${i * 80}ms`));
+      const pending = new Set([...entries, ...rows, ...footerLines]);
+      const reveal = (el) => {
+        pending.delete(el);
+        el.classList.add("is-in");
+        io.unobserve(el);
+        if (!pending.size) removeEventListener("scroll", onScroll, { passive: true });
+      };
+      const io = new IntersectionObserver(
+        (items) => {
+          for (const item of items) {
+            // A jump past an entry never intersects it, so anything already above the viewport counts as seen.
+            if (!item.isIntersecting && item.boundingClientRect.bottom >= 0) continue;
+            reveal(item.target);
+          }
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+      );
+      entries.forEach((el) => io.observe(el));
+      rows.forEach((el) => io.observe(el));
+      footerLines.forEach((el) => io.observe(el));
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          for (const el of [...pending]) {
+            if (el.getBoundingClientRect().bottom < 0) reveal(el);
+          }
+        });
+      };
+      if (pending.size) addEventListener("scroll", onScroll, { passive: true });
+    })();
+  </script>
+
+  <script is:inline>
+    // One script scrambles every [data-scramble] heading and row title as it enters; the plain text is the no-JS state.
+    (() => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+      const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#*@&=<>";
+      const DURATION_MS = 900;
+      const io = new IntersectionObserver(
+        (items) => {
+          for (const item of items) {
+            if (!item.isIntersecting) continue;
+            io.unobserve(item.target);
+            const shown = item.target.querySelector("[data-scramble-shown]");
+            const text = item.target.dataset.scramble;
+            if (!shown || !text) continue;
+            const start = performance.now();
+            let last = 0;
+            const frame = (now) => {
+              const t = (now - start) / DURATION_MS;
+              if (t >= 1) {
+                shown.textContent = text;
+                return;
+              }
+              if (now - last > 45) {
+                last = now;
+                shown.textContent = [...text]
+                  .map((ch, i) => (ch === " " || (i / text.length) < t ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
+                  .join("");
+              }
+              requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+          }
+        },
+        { threshold: 0, rootMargin: "0px 0px -8% 0px" },
+      );
+      document.querySelectorAll("[data-scramble]").forEach((el) => io.observe(el));
+    })();
+  </script>
 </Base>
 
 <style>
@@ -95,6 +178,11 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
 
   .quiet {
     color: var(--ink-quiet);
+  }
+
+  .index h1 {
+    font-size: var(--type-identity);
+    font-weight: 600;
   }
 
   /* In one face at one weight a link reads as plain text, so it keeps a faint underline at rest. */
@@ -127,20 +215,9 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
   }
 
   h2 {
+    font-size: var(--type-entry);
+    font-weight: 600;
     margin-bottom: 2.5rem;
-  }
-
-  .photographs p {
-    margin-top: 0.4rem;
-  }
-
-  .doorway {
-    display: block;
-    width: min(100%, 22rem);
-  }
-
-  .photographs .caption {
-    margin-top: 1rem;
   }
 
   .close {
@@ -151,8 +228,25 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
   }
 
   .email {
-    font-size: var(--text-l);
+    font-size: var(--type-headline);
     overflow-wrap: anywhere;
+  }
+
+  .header-email {
+    overflow-wrap: anywhere;
+  }
+
+  /* Below 900px the index stacks above the record, so tighten it enough for the intro to enter the first viewport. */
+  @media (max-width: 899px) {
+    .index {
+      gap: 1.75rem;
+      padding-block: 1.75rem 2.5rem;
+    }
+
+    .record {
+      gap: 4rem;
+      padding-block: 2rem 4rem;
+    }
   }
 
   .links {
@@ -160,6 +254,14 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
     flex-wrap: wrap;
     gap: 0.5rem 2ch;
     margin-top: 1rem;
+  }
+
+  /* Text links are one line tall; grow the hit area into the line gap without moving the rhythm. */
+  .index nav a,
+  .links a {
+    display: inline-block;
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
   }
 
   @media (min-width: 900px) {
@@ -203,10 +305,62 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
     }
   }
 
+  /* Clip-path repaints every frame, which stutters on mobile; transform+opacity stays on the compositor. */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+    .in {
+      animation-name: type-in-mobile;
+    }
+  }
+
+  @keyframes type-in-mobile {
+    from {
+      opacity: 0.2;
+      transform: translateY(6px);
+    }
+  }
+
   @keyframes type-in {
     from {
       clip-path: inset(0 100% 0 0);
       opacity: 0.2;
+    }
+  }
+
+  /* Whole sections fade in on load; no clip or shift on blocks this tall. */
+  @media (prefers-reduced-motion: no-preference) {
+    .section-in {
+      animation: section-in 0.7s var(--ease-out) backwards;
+      animation-delay: calc(var(--i) * 70ms + 80ms);
+    }
+  }
+
+  @keyframes section-in {
+    from {
+      opacity: 0.2;
+    }
+  }
+
+  /* Footer lines reveal once as the footer enters the viewport. */
+  @media (prefers-reduced-motion: no-preference) {
+    html.reveal-ready [data-footer-line] {
+      opacity: 0;
+      transform: translateY(6px);
+      transition:
+        opacity 0.5s var(--ease-out),
+        transform 0.5s var(--ease-out);
+      transition-delay: var(--d, 0ms);
+    }
+
+    html.reveal-ready [data-footer-line].is-in {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media print {
+    html.reveal-ready [data-footer-line] {
+      opacity: 1;
+      transform: none;
     }
   }
 </style>

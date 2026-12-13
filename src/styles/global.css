@@ -16,15 +16,24 @@
   --mono: "Fragment Mono", ui-monospace, monospace;
   --display: "Gloock", serif;
 
-  --text-s: 0.75rem;
-  --text-m: 0.8125rem;
-  --text-l: clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem);
+  --type-meta: 0.75rem;
+  --type-body: 0.8125rem;
+  --type-entry: 0.8125rem;
+  --type-headline: clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem);
+  --type-identity: 0.8125rem;
+  --type-photo-title: clamp(2.5rem, 1rem + 3.1vw, 4rem);
   --leading: 1.55;
 
   --gutter: clamp(1rem, 4vw, 3.5rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: light;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --type-photo-title: 1.875rem;
+  }
 }
 
 *,
@@ -48,7 +57,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-size: var(--text-m);
+  font-size: var(--type-body);
   line-height: var(--leading);
   font-variant-numeric: tabular-nums;
 }

@@ -17,8 +17,28 @@ async function open(page: Page, frame = "") {
 const thumbs = (page: Page) => page.getByRole("group", { name: "Frames" }).getByRole("button");
 const activeTitle = (page: Page) => page.getByTestId("active-title");
 
+async function swipeLeft(page: Page) {
+  const box = await page.locator(".stage").boundingBox();
+  if (!box) throw new Error("Photograph stage is not visible");
+  const client = await page.context().newCDPSession(page);
+  const y = Math.round(box.y + box.height / 2);
+  try {
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: Math.round(box.x + box.width * 0.75), y, id: 1, force: 1 }],
+    });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: Math.round(box.x + box.width * 0.25), y, id: 1, force: 1 }],
+    });
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await client.detach();
+  }
+}
+
 async function nextFrame(page: Page, mobile: boolean) {
-  if (mobile) await thumbs(page).nth(1).tap();
+  if (mobile) await swipeLeft(page);
   else await page.keyboard.press("ArrowRight");
 }
 
@@ -44,23 +64,66 @@ async function noHorizontalOverflow(page: Page) {
   expect(scroll).toBeLessThanOrEqual(client);
 }
 
-test("strip lists every frame and moves the playhead to the next one", async ({ page }, info) => {
+test("desktop strip lists every frame and moves the playhead to the next one", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "phones use a full-screen photo instead of the contact strip");
   const errors = collectErrors(page);
   await open(page);
   await expect(thumbs(page)).toHaveCount(45);
   await expect(activeTitle(page)).toHaveText("Water Carrier");
-  if (info.project.name === "mobile") {
-    await settled(page);
-    await expect(page.locator(".bar")).toContainText("P-01 / 45 frames");
-    const gap = await page.evaluate(
-      () => document.getElementById("frame-P-01")!.getBoundingClientRect().top - document.querySelector(".title")!.getBoundingClientRect().bottom,
-    );
-    expect(gap, "active frame sits directly under the title").toBeGreaterThanOrEqual(0);
-    expect(gap, "active frame sits directly under the title").toBeLessThanOrEqual(16);
-  }
-  await nextFrame(page, info.project.name === "mobile");
+  await nextFrame(page, false);
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
   await expect(page).toHaveURL(/\/photography\/P-02$/);
+  await noHorizontalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test("mobile shows one full-screen photo and advances on a left swipe", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "phone composition");
+  const errors = collectErrors(page);
+  await open(page);
+
+  const image = page.getByRole("img", { name: "Water Carrier" });
+  await expect(image).toBeVisible();
+  await expect(page.locator(".strip")).toBeVisible();
+  await expect(thumbs(page)).toHaveCount(45);
+  await expect(page.getByRole("button", { name: "View frame" })).toBeHidden();
+  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator(".bar")).toContainText("P-01 / 45 frames");
+
+  const portrait = await page.evaluate(() => {
+    const stage = document.querySelector(".stage")!.getBoundingClientRect();
+    return {
+      x: stage.x,
+      y: stage.y,
+      width: stage.width,
+      height: stage.height,
+      viewportWidth: innerWidth,
+      viewportHeight: innerHeight,
+    };
+  });
+  expect(portrait).toEqual({
+    x: 0,
+    y: 0,
+    width: portrait.viewportWidth,
+    height: portrait.viewportHeight,
+    viewportWidth: portrait.viewportWidth,
+    viewportHeight: portrait.viewportHeight,
+  });
+
+  await swipeLeft(page);
+  await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
+  await expect(page.getByRole("img", { name: "Big G, Empty Chairs" })).toBeVisible();
+  await expect(page).toHaveURL(/\/photography\/P-02$/);
+  await noHorizontalOverflow(page);
+
+  await thumbs(page).nth(2).tap();
+  await expect(activeTitle(page)).toHaveText("Tugu, Reflected");
+  await expect(page).toHaveURL(/\/photography\/P-03$/);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByRole("img", { name: "Tugu, Reflected" })).toBeVisible();
+  const landscape = await page.locator(".stage").boundingBox();
+  expect(landscape).toMatchObject({ x: 0, y: 0, width: 844, height: 390 });
   await noHorizontalOverflow(page);
   expect(errors).toEqual([]);
 });
@@ -75,7 +138,8 @@ test("deep link starts on the requested frame", async ({ page, request }) => {
   expect(errors).toEqual([]);
 });
 
-test("View frame opens the full photograph and Esc closes it", async ({ page }) => {
+test("View frame opens the full photograph and Esc closes it", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "the mobile photo is already full-screen");
   const errors = collectErrors(page);
   await open(page);
   const view = page.getByRole("button", { name: "View frame" });
@@ -133,25 +197,6 @@ const frameBoxes = (page: Page) =>
         return { left, top, right, bottom, area: (right - left) * (bottom - top) };
       });
   });
-
-test("on phones the collage fills the room from the title down to the strip", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobile", "phone composition");
-  for (const frame of ["P-01", "P-12", "P-23", "P-45"]) {
-    await open(page, frame);
-    await settled(page);
-    const top = await page.locator(".title").evaluate((el) => el.getBoundingClientRect().bottom);
-    const bottom = await page.locator(".strip").evaluate((el) => el.getBoundingClientRect().top);
-    const spans = (await frameBoxes(page)).map((b) => [b.top, b.bottom]).sort((p, q) => p[0] - q[0]);
-    let reached = top;
-    let gap = 0;
-    for (const [from, to] of spans) {
-      gap = Math.max(gap, from - reached);
-      reached = Math.max(reached, to);
-    }
-    gap = Math.max(gap, bottom - reached);
-    expect(gap, `${frame}: largest empty band between title and strip`).toBeLessThanOrEqual(24);
-  }
-});
 
 test("no neighbour hides mostly under the title plate", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "the title plate floats over the collage on desktop");

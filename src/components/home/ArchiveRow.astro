@@ -11,7 +11,7 @@ const { project } = Astro.props;
     <summary>
       <span class="year">{project.year}</span>
       <span class="col">
-        <span>{project.title}</span>
+        <span class="project-title"><span data-scramble={project.title}><span class="visually-hidden">{project.title}</span><span aria-hidden="true" data-scramble-shown>{project.title}</span></span></span>
         <span class="quiet">{project.kind}</span>
       </span>
       <span class="col">
@@ -19,7 +19,7 @@ const { project } = Astro.props;
         <span class="quiet">{project.stack.join(", ")}</span>
       </span>
     </summary>
-    <p class="info">{project.info}</p>
+    <p class="info">{project.info}{project.url && <> <a href={project.url} aria-label={`GitHub repository for ${project.title}`}>GitHub</a></>}</p>
   </details>
 </li>
 
@@ -50,25 +50,89 @@ const { project } = Astro.props;
     align-content: start;
   }
 
+  .project-title {
+    font-size: var(--type-entry);
+    font-weight: 600;
+  }
+
+  .year,
   .quiet {
     color: var(--ink-quiet);
   }
 
   .info {
     max-width: 60ch;
+    min-height: 0;
+    overflow: hidden;
     padding: 0 0 0.9rem 8ch;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.25s var(--ease-out),
+      transform 0.25s var(--ease-out);
+  }
+
+  /* The info unfolds through a 0fr->1fr grid row instead of flipping in. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows 0.3s var(--ease-out),
+      content-visibility 0.3s allow-discrete;
   }
 
   /* Hover and keyboard focus peek at the info; a tap or Enter opens the native disclosure. */
-  details:has(summary:focus-visible)::details-content {
+  details[open]::details-content,
+  details:has(summary:focus-visible)::details-content,
+  details:focus-within::details-content {
     content-visibility: visible;
-    block-size: auto;
+    grid-template-rows: 1fr;
+  }
+
+  details[open] .info,
+  details:has(summary:focus-visible) .info,
+  details:focus-within .info {
+    opacity: 1;
+    transform: none;
   }
 
   @media (hover: hover) {
+    summary {
+      cursor: default;
+    }
+
     details:hover::details-content {
       content-visibility: visible;
-      block-size: auto;
+      grid-template-rows: 1fr;
+    }
+
+    details:hover .info {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Reveal once as the row enters the viewport; hidden only after the page script opts in. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.reveal-ready) [data-archive-row] {
+      opacity: 0;
+      transform: translateY(4px);
+      transition:
+        opacity 0.45s var(--ease-out),
+        transform 0.45s var(--ease-out);
+      transition-delay: var(--d, 0ms);
+    }
+
+    :global(html.reveal-ready) [data-archive-row].is-in {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media print {
+    :global(html.reveal-ready) [data-archive-row] {
+      opacity: 1;
+      transform: none;
     }
   }
 </style>

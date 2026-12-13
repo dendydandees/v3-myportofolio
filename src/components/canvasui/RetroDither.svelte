@@ -934,7 +934,7 @@ export function createRetroDither(
     {#if native}
       <div
         bind:this={contentEl}
-        style="position: relative; width: 100%; height: 100%; overflow: auto;"
+        style="position: relative; width: 100%; height: 100%; overflow: hidden;"
       >
         {@render children?.()}
       </div>
@@ -943,7 +943,7 @@ export function createRetroDither(
   {#if !native}
     <div
       bind:this={contentEl}
-      style="position: relative; width: 100%; height: 100%; overflow: auto;"
+      style="position: relative; width: 100%; height: 100%; overflow: hidden;"
     >
       {@render children?.()}
     </div>

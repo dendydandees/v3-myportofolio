@@ -9,6 +9,7 @@ export type Photo = PhotoEntry & {
   height: number;
   orientation: "landscape" | "portrait";
   thumb: string;
+  medium: string;
   large: string;
 };
 
@@ -18,8 +19,9 @@ export async function loadPhotos(): Promise<Photo[]> {
       const mod = files[`../assets/photos/${entry.file}`];
       if (!mod) throw new Error(`Photo file missing for ${entry.id}: ${entry.file}`);
       const src = mod.default;
-      const [thumb, large] = await Promise.all([
+      const [thumb, medium, large] = await Promise.all([
         getImage({ src, height: 160, format: "webp", quality: 70 }),
+        getImage({ src, width: Math.min(src.width, 1000), format: "webp", quality: 80 }),
         getImage({ src, width: Math.min(src.width, 2000), format: "webp", quality: 82 }),
       ]);
       return {
@@ -28,6 +30,7 @@ export async function loadPhotos(): Promise<Photo[]> {
         height: src.height,
         orientation: src.width >= src.height ? "landscape" : "portrait",
         thumb: thumb.src,
+        medium: medium.src,
         large: large.src,
       };
     }),

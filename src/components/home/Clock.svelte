@@ -10,7 +10,6 @@
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
     hourCycle: "h23",
   });
   const here = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -26,7 +25,7 @@
     let timer = 0;
     const tick = () => {
       now = new Date();
-      timer = window.setTimeout(tick, 1000 - (Date.now() % 1000));
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
     };
     tick();
     return () => clearTimeout(timer);
@@ -37,7 +36,7 @@
   <div>
     <dt>{place}</dt>
     <dd>
-      <span data-clock-there>{now ? there.format(now) : "--:--:--"}</span>
+      <span data-clock-there>{now ? there.format(now) : "--:--"}</span>
       {zone}
       {#key now}<span class="tick" aria-hidden="true"></span>{/key}
     </dd>

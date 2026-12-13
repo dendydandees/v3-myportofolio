@@ -16,7 +16,7 @@ const rows = [
 ---
 
 <article class="entry" data-work-entry>
-  <h3>{entry.company}</h3>
+  <h3><span data-scramble={entry.company}><span class="visually-hidden">{entry.company}</span><span aria-hidden="true" data-scramble-shown>{entry.company}</span></span></h3>
   <dl>
     {
       rows.map(([label, value]) => (
@@ -30,6 +30,11 @@ const rows = [
 </article>
 
 <style>
+  h3 {
+    font-size: var(--type-entry);
+    font-weight: 600;
+  }
+
   .entry + .entry {
     margin-top: 3rem;
   }
@@ -48,5 +53,29 @@ const rows = [
 
   dt {
     color: var(--ink-quiet);
+  }
+
+  /* Reveal once as the entry enters the viewport; the hidden state only exists after the page script opts in. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.reveal-ready) [data-work-entry] {
+      opacity: 0;
+      transform: translateY(6px);
+      transition:
+        opacity 0.5s var(--ease-out),
+        transform 0.5s var(--ease-out);
+      transition-delay: var(--d, 0ms);
+    }
+
+    :global(html.reveal-ready) [data-work-entry].is-in {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media print {
+    :global(html.reveal-ready) [data-work-entry] {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

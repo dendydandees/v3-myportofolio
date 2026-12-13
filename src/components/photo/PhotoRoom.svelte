@@ -18,6 +18,7 @@
   const view = $state({ index: initial, position: initial, mode: "scrub" as Mode });
 
   const clamp = (n: number) => Math.max(0, Math.min(last, n));
+  const bound = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
   const active = $derived(clamp(Math.round(view.position)));
   const target = $derived(clamp(Math.round(view.index)));
   const current = $derived(photos[active]);
@@ -37,14 +38,12 @@
 
   const narrow = $derived(vw < 900);
 
-  const stripY = $derived(narrow ? stageH - barH - 16 - THUMB_H / 2 : stageH / 2);
-  const playheadX = $derived.by(() => {
-    if (narrow) return stageW / 2;
-    const first = strip.centres[0];
-    const tail = strip.total - strip.centres[last];
-    return first + (view.position / last) * (stageW - first - tail);
-  });
-  const stripX = $derived(playheadX - centreAt(strip.centres, view.position));
+  const stripY = $derived(stageH - barH - 16 - THUMB_H / 2);
+  // The strip scrolls under the stage centre, clamped so its ends never leave a gap.
+  const stripX = $derived(
+    Math.max(Math.min(0, stageW - strip.total), Math.min(0, stageW / 2 - centreAt(strip.centres, view.position))),
+  );
+  const cursorX = $derived(stripX + centreAt(strip.centres, view.position));
 
   // Eased between the two frames the playhead straddles, so the seats pinned to its edges glide too.
   function across(f: (photo: Photo) => number) {
@@ -53,6 +52,19 @@
     const t = view.position - i;
     return f(photos[i]) * (1 - t) + f(photos[j]) * t;
   }
+
+  /** Stable per-frame hash in [0, 1), so each photo keeps its own seat instead of twitching every render. */
+  function noise(n: number, salt: number) {
+    const s = Math.sin((n + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  const drift = $derived.by(() => {
+    const i = clamp(Math.floor(view.position));
+    const j = clamp(i + 1);
+    const t = view.position - i;
+    const mix = (salt: number) => noise(i, salt) * (1 - t) + noise(j, salt) * t;
+    return { x: mix(1) - 0.5, y: mix(2) - 0.5 };
+  });
 
   const anchor = $derived.by((): Anchor => {
     const active = {
@@ -71,9 +83,12 @@
     }
     const top = stageH * 0.09;
     const bottom = stripY - THUMB_H / 2 - 22;
-    const u = Math.max(120, bottom - top);
-    const half = (active.hw + 0.45) * u + 24;
-    const bare = { ...active, x: Math.max(half, Math.min(stageW - half, playheadX)), y: bottom - u / 2, u, floor: bottom, plate: null };
+    const u = Math.max(120, Math.min((bottom - top) / 1.55, (stageW * 0.78) / Math.max(2 * active.hw, 0.001)));
+    const half = active.hw * u + 24;
+    const h = active.ah * u;
+    const x = bound(stageW / 2 + drift.x * stageW * 0.24, half, stageW - half);
+    const y = bound((top + bottom) / 2 + drift.y * 2 * Math.min(u * 0.1, (bottom - top - h) / 2), top + h / 2, bottom - h / 2);
+    const bare = { ...active, x, y, u, floor: bottom, plate: null };
     const box = seat(0, current, bare, false);
     const left = Math.max(12, Math.min(stageW - titleW - 12, box.x + Math.min(box.w * 0.4, u * 0.35) - titleW));
     return { ...bare, plate: { x: left, y: box.y + u * 0.08, w: titleW, h: titleH } };
@@ -141,6 +156,7 @@
   }
 
   function openViewer() {
+    if (dialog.open) return;
     view.mode = "viewing";
     dialog.showModal();
   }
@@ -207,6 +223,14 @@
       go(Math.round(view.index));
     } else if (!gesture.onStrip && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       go(target + (dx < 0 ? 1 : -1));
+    } else if (
+      !narrow &&
+      !gesture.onStrip &&
+      Math.abs(dx) <= 40 &&
+      Math.abs(dy) <= 40 &&
+      !(e.target as Element).closest("button, a")
+    ) {
+      openViewer();
     }
     gesture = null;
   }
@@ -265,9 +289,21 @@
     onpointermove={onPointerMove}
     onpointerup={onPointerUp}
     onpointercancel={() => (gesture = null)}
-    role="presentation"
+    role="group"
+    aria-label="Photograph viewer. Swipe left for the next photo and right for the previous one, or use the arrow keys."
   >
-    <div class="playhead" style:transform="translateX({playheadX}px)" aria-hidden="true"></div>
+    <div class="playhead" style:transform="translateX({anchor.x}px)" aria-hidden="true"></div>
+    <div class="mobile-frame">
+      <img
+        src={current.large}
+        alt={current.title}
+        width={current.width}
+        height={current.height}
+        fetchpriority="high"
+        decoding="async"
+        draggable="false"
+      />
+    </div>
 
     {#if lens}
       <RetroDither
@@ -313,7 +349,7 @@
       </div>
     </div>
 
-    <div class="cursor" style:transform="translateX({playheadX}px)" style:top="{stripY - THUMB_H / 2 - 12}px" aria-hidden="true"></div>
+    <div class="cursor" style:transform="translateX({cursorX}px)" style:top="{stripY - THUMB_H / 2 - 12}px" aria-hidden="true"></div>
 
     <footer class="bar" bind:clientHeight={barH}>
       <p class="readout" aria-live="polite">
@@ -353,12 +389,40 @@
     -webkit-user-select: none;
   }
 
+  /* Load sequence for every room section; opacity only, so it stays on the compositor. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-l,
+    .rail-r,
+    .stage,
+    .bar {
+      animation: room-in 0.7s var(--ease-out) backwards;
+    }
+
+    .rail-r {
+      animation-delay: 70ms;
+    }
+
+    .stage {
+      animation-delay: 140ms;
+    }
+
+    .bar {
+      animation-delay: 210ms;
+    }
+  }
+
+  @keyframes room-in {
+    from {
+      opacity: 0.2;
+    }
+  }
+
   .rail {
     margin: 12px 0;
     width: 28px;
     background: var(--ink);
     color: var(--stone);
-    font-size: var(--text-s);
+    font-size: var(--type-meta);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     writing-mode: vertical-rl;
@@ -374,6 +438,16 @@
     justify-self: end;
     transform: rotate(180deg);
     flex-direction: row-reverse;
+  }
+
+  .rail-l > span {
+    opacity: 0.68;
+  }
+
+  .rail-l h1 {
+    font-size: var(--type-meta);
+    font-weight: 600;
+    letter-spacing: 0.08em;
   }
 
   .rail-r {
@@ -394,6 +468,7 @@
     position: relative;
     overflow: clip;
     touch-action: none;
+    cursor: pointer;
     background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) 0);
     background-size: 100% 12.5%;
   }
@@ -408,6 +483,10 @@
   .collage {
     overflow: clip;
     pointer-events: none;
+  }
+
+  .mobile-frame {
+    display: none;
   }
 
   .frame {
@@ -436,7 +515,7 @@
     padding: 0.08em 0.18em 0.02em;
     background: var(--stone);
     font-family: var(--display);
-    font-size: clamp(2.5rem, 1rem + 3.1vw, 4rem);
+    font-size: var(--type-photo-title);
     line-height: 1;
     letter-spacing: -0.01em;
     pointer-events: none;
@@ -444,7 +523,7 @@
 
   .title sup {
     font-family: var(--mono);
-    font-size: var(--text-s);
+    font-size: var(--type-meta);
     letter-spacing: 0.04em;
     vertical-align: top;
     margin-left: 0.3em;
@@ -453,7 +532,7 @@
 
   .place {
     font-family: var(--mono);
-    font-size: var(--text-m);
+    font-size: var(--type-body);
     letter-spacing: 0.02em;
     color: var(--ink-quiet);
     margin-left: 1.2em;
@@ -577,6 +656,10 @@
     white-space: nowrap;
   }
 
+  .index {
+    opacity: 0.68;
+  }
+
   .bar-name {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -646,7 +729,7 @@
   .viewer figcaption {
     display: flex;
     gap: 2.5em;
-    font-size: var(--text-s);
+    font-size: var(--type-meta);
     letter-spacing: 0.04em;
     color: var(--ink-quiet);
   }
@@ -660,7 +743,7 @@
     top: 16px;
     right: var(--gutter);
     font: inherit;
-    font-size: var(--text-s);
+    font-size: var(--type-meta);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink);
@@ -672,12 +755,15 @@
 
   @media (max-width: 899px) {
     .room {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows: auto minmax(0, 1fr);
-      grid-template-areas: "l r" "s s";
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas: "s";
     }
 
     .rail {
+      position: absolute;
+      top: env(safe-area-inset-top);
+      z-index: 7;
       writing-mode: horizontal-tb;
       transform: none;
       flex-direction: row;
@@ -687,26 +773,66 @@
       padding: 0 16px;
       gap: 12px;
       justify-self: stretch;
+      font-size: var(--type-meta);
+      letter-spacing: 0.1em;
     }
 
     .rail-l {
+      left: 0;
+      right: 0;
       justify-content: flex-start;
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(80px, calc(56px + env(safe-area-inset-right)));
     }
 
     .rail-l h1::before {
       content: "/ ";
     }
 
+    .rail-r {
+      right: 0;
+      left: auto;
+      justify-self: auto;
+      padding-right: max(16px, env(safe-area-inset-right));
+    }
+
     .rail-r .count {
+      display: none;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      background-image: none;
+      cursor: default;
+    }
+
+    .mobile-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: block;
+      pointer-events: none;
+    }
+
+    .mobile-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .playhead,
+    .stage :global(.lens),
+    .collage {
       display: none;
     }
 
     .title {
       transform: none;
       left: 16px;
-      top: 14px;
+      top: calc(44px + env(safe-area-inset-top) + 14px);
       max-width: calc(100% - 32px);
-      font-size: 1.875rem;
       padding: 0 0.1em 0 0;
     }
 
@@ -728,12 +854,7 @@
     }
 
     .view {
-      color: var(--stone);
-      text-decoration-color: var(--sulfur);
-    }
-
-    .view:focus-visible {
-      color: var(--ink);
+      display: none;
     }
 
     .readout {
@@ -742,6 +863,12 @@
     }
 
     .bar-place {
+      display: none;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .rail-l span {
       display: none;
     }
   }

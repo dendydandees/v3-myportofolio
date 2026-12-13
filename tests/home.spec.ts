@@ -21,7 +21,7 @@ test("home renders the record, the clock and the contact path", async ({ page },
 
   await expect(page.locator("h1")).toHaveText("Dendy Dharmawan");
   await expect(page.locator("[data-work-entry]")).toHaveCount(6);
-  await expect(page.locator("[data-archive-row]")).toHaveCount(9);
+  await expect(page.locator("[data-archive-row]")).toHaveCount(13);
   await expect(page.locator("[data-work-entry]").first()).toContainText("Oct 2024 to now");
   await expect(page.locator("[data-work-entry]").nth(1)).toContainText("Jul 2024 to Oct 2024");
   await expect(page.locator("[data-work-entry]").nth(4)).toContainText("Sep 2021 to Dec 2021");
@@ -31,9 +31,7 @@ test("home renders the record, the clock and the contact path", async ({ page },
   await expect(page.locator(`footer a[href="mailto:${EMAIL}"]`)).toBeVisible();
 
   const clock = page.locator("[data-clock-there]");
-  await expect(clock).toHaveText(/^\d\d:\d\d:\d\d$/);
-  const first = await clock.textContent();
-  await expect(clock).not.toHaveText(first!, { timeout: 2000 });
+  await expect(clock).toHaveText(/^\d\d:\d\d$/);
 
   const row = page.locator("[data-archive-row]").first();
   const rowInfo = row.locator(".info");
