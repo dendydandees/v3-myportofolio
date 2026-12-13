@@ -56,23 +56,46 @@ test("home renders the record, the clock and the contact path", async ({ page },
 
 test("intro scrambles in while assistive tech reads the real text", async ({ page }) => {
   const errors = collectErrors(page);
+  // Force the DOM fallback this test is about (current Chromium takes the html-in-canvas path),
+  // and record the cipher the moment it appears: the 900ms scramble ends before a locator poll can catch it.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, type: string, ...args: unknown[]) => { drawElementImage?: unknown } | null;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+      const ctx = original.call(this, type, ...args);
+      if (ctx && type === "2d") ctx.drawElementImage = undefined;
+      return ctx;
+    } as typeof HTMLCanvasElement.prototype.getContext;
+    const w = window as unknown as { cipher?: { text: string | null; wrapDelta: number } };
+    const observer = new MutationObserver(() => {
+      const cipher = document.querySelector('.intro .reveal [aria-hidden="true"]');
+      const reveal = document.querySelector(".intro .reveal");
+      if (cipher && reveal && !w.cipher) {
+        // Compare against the always-present real-text sizer in the same grid cell, so a webfont
+        // swap between capture and settle cannot fake a height difference.
+        const revealHeight = reveal.getBoundingClientRect().height;
+        const sizerHeight = document.querySelector(".intro .sizer")?.getBoundingClientRect().height ?? revealHeight;
+        w.cipher = { text: cipher.textContent, wrapDelta: revealHeight - sizerHeight };
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true, characterData: true });
+  });
   const reveal = page.locator(".intro .reveal");
   const readable = persona.intro.map((line) => `- paragraph: ${line}`).join("\n");
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   expect(await reveal.ariaSnapshot(), "real text from first paint").toBe(readable);
 
-  const cipher = reveal.locator('[aria-hidden="true"]');
-  await expect(cipher.first(), "scramble runs without html-in-canvas").toBeAttached();
-  expect(await cipher.first().textContent(), "cipher is showing").not.toBe(persona.intro[0]);
+  await page.waitForFunction(() => (window as unknown as { cipher?: unknown }).cipher !== undefined, undefined, { timeout: 15000 });
+  const captured = await page.evaluate(() => (window as unknown as { cipher?: { text: string | null; wrapDelta: number } }).cipher);
+  expect(captured?.text, "cipher is showing").toBeTruthy();
+  expect(captured?.text, "scramble runs without html-in-canvas").not.toBe(persona.intro[0]);
   expect(await reveal.ariaSnapshot(), "cipher stays out of the accessibility tree").toBe(readable);
-  const height = () => reveal.evaluate((el) => el.getBoundingClientRect().height);
-  const scrambledHeight = await height();
 
   await page.waitForTimeout(1500);
-  await expect(cipher).toHaveCount(0);
+  await expect(reveal.locator('[aria-hidden="true"]')).toHaveCount(0);
   await expect(reveal.locator("p")).toHaveText([...persona.intro]);
-  expect(await height(), "cipher wraps exactly like the real text").toBe(scrambledHeight);
+  expect(captured!.wrapDelta, "cipher wraps exactly like the real text").toBe(0);
   expect(errors, "console and page errors").toEqual([]);
 });
 

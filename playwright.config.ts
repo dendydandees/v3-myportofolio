@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
+  // Parallel runs against the dev server (cold image/WebGL work) regularly exceed the 30s default.
+  timeout: 120_000,
   testDir: "tests",
   fullyParallel: true,
   reporter: [["list"]],

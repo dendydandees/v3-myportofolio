@@ -11,7 +11,7 @@ function collectErrors(page: Page) {
 
 async function open(page: Page, frame = "") {
   await page.goto(frame ? `/photography/${frame}` : "/photography");
-  await page.locator("astro-island:not([ssr])").waitFor({ state: "attached" });
+  await page.locator('astro-island[component-url*="PhotoRoom"]:not([ssr])').waitFor({ state: "attached" });
 }
 
 const thumbs = (page: Page) => page.getByRole("group", { name: "Frames" }).getByRole("button");
@@ -72,7 +72,7 @@ test("desktop strip lists every frame and moves the playhead to the next one", a
   await expect(activeTitle(page)).toHaveText("Water Carrier");
   await nextFrame(page, false);
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
-  await expect(page).toHaveURL(/\/photography\/P-02$/);
+  await expect(page).toHaveURL(/\/photography\/P-02$/, { timeout: 30_000 });
   await noHorizontalOverflow(page);
   expect(errors).toEqual([]);
 });
@@ -82,12 +82,12 @@ test("mobile shows one full-screen photo and advances on a left swipe", async ({
   const errors = collectErrors(page);
   await open(page);
 
-  const image = page.getByRole("img", { name: "Water Carrier" });
+  const image = page.locator(".mobile-frame").getByRole("img", { name: "Water Carrier" });
   await expect(image).toBeVisible();
   await expect(page.locator(".strip")).toBeVisible();
   await expect(thumbs(page)).toHaveCount(45);
   await expect(page.getByRole("button", { name: "View frame" })).toBeHidden();
-  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 30_000 }).toBeGreaterThan(0);
   await expect(page.locator(".bar")).toContainText("P-01 / 45 frames");
 
   const portrait = await page.evaluate(() => {
@@ -112,16 +112,16 @@ test("mobile shows one full-screen photo and advances on a left swipe", async ({
 
   await swipeLeft(page);
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
-  await expect(page.getByRole("img", { name: "Big G, Empty Chairs" })).toBeVisible();
-  await expect(page).toHaveURL(/\/photography\/P-02$/);
+  await expect(page.locator(".mobile-frame").getByRole("img", { name: "Big G, Empty Chairs" })).toBeVisible();
+  await expect(page).toHaveURL(/\/photography\/P-02$/, { timeout: 30_000 });
   await noHorizontalOverflow(page);
 
   await thumbs(page).nth(2).tap();
   await expect(activeTitle(page)).toHaveText("Tugu, Reflected");
-  await expect(page).toHaveURL(/\/photography\/P-03$/);
+  await expect(page).toHaveURL(/\/photography\/P-03$/, { timeout: 30_000 });
 
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect(page.getByRole("img", { name: "Tugu, Reflected" })).toBeVisible();
+  await expect(page.locator(".mobile-frame").getByRole("img", { name: "Tugu, Reflected" })).toBeVisible();
   const landscape = await page.locator(".stage").boundingBox();
   expect(landscape).toMatchObject({ x: 0, y: 0, width: 844, height: 390 });
   await noHorizontalOverflow(page);
@@ -147,7 +147,7 @@ test("View frame opens the full photograph and Esc closes it", async ({ page }, 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   const image = dialog.getByRole("img", { name: "Water Carrier" });
-  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 30_000 }).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(view).toBeFocused();
@@ -160,7 +160,7 @@ test("reduced motion still navigates", async ({ page }, info) => {
   await open(page);
   await nextFrame(page, info.project.name === "mobile");
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
-  await expect(page).toHaveURL(/\/photography\/P-02$/);
+  await expect(page).toHaveURL(/\/photography\/P-02$/, { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 

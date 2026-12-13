@@ -27,5 +27,7 @@ pnpm-debug.log*
 test-results/
 playwright-report/
 .impeccable/review/
+.impeccable/critique/
+.lavish/
 .claude/
 todo.md
