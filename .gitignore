@@ -33,3 +33,5 @@ playwright-report/
 .lavish/
 .claude/
 todo.md
+.vercel
+.env*
