@@ -292,7 +292,7 @@
     role="group"
     aria-label="Photograph viewer. Swipe left for the next photo and right for the previous one, or use the arrow keys."
   >
-    <div class="playhead" style:transform="translateX({anchor.x}px)" aria-hidden="true"></div>
+    <div class="playhead" style:transform="translateX({cursorX}px)" aria-hidden="true"></div>
     <div class="mobile-frame">
       <img
         src={current.large}
@@ -602,7 +602,7 @@
     pointer-events: none;
   }
 
-  /* The line runs behind the prints; the cursor redraws it over the strip. */
+  /* The line runs behind the prints; the cursor redraws it over the strip, at the same x so they read as one line. */
   .playhead {
     top: 0;
     bottom: 0;

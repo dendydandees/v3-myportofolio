@@ -77,6 +77,19 @@ test("desktop strip lists every frame and moves the playhead to the next one", a
   expect(errors).toEqual([]);
 });
 
+test("desktop playhead and strip cursor share one x", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "phones hide the full-height playhead");
+  for (const frame of ["P-01", "P-12", "P-45"]) {
+    await open(page, frame);
+    await settled(page);
+    const [playhead, cursor] = await page.evaluate(() => [
+      document.querySelector(".playhead")!.getBoundingClientRect().x,
+      document.querySelector(".cursor")!.getBoundingClientRect().x,
+    ]);
+    expect(Math.abs(playhead - cursor), `${frame}: playhead ${playhead} vs cursor ${cursor}`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("mobile shows one full-screen photo and advances on a left swipe", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "phone composition");
   const errors = collectErrors(page);
