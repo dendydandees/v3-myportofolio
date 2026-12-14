@@ -15,6 +15,7 @@ export const persona = {
   links: [
     { label: "GitHub", href: "https://github.com/dendydandees" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/dendy-dharmawan/" },
+    { label: "CV", href: "https://drive.google.com/file/d/1fr0gBTJZNOmFFd2lRghNTQ-_ElUxpVIH/view?usp=sharing" },
   ],
 } as const;
 
@@ -52,6 +53,7 @@ export const work: Work[] = [
   },
   {
     company: "Luwjistik",
+    url: "https://www.instagram.com/lifeatluwjistik/",
     role: "Senior Frontend Engineer",
     start: "2024-01",
     end: "2024-07",
@@ -61,6 +63,7 @@ export const work: Work[] = [
   },
   {
     company: "Luwjistik",
+    url: "https://www.instagram.com/lifeatluwjistik/",
     role: "Frontend Engineer",
     start: "2022-01",
     end: "2024-01",
