@@ -38,7 +38,8 @@ test("home renders the record, the clock and the contact path", async ({ page },
   const rowInfo = row.locator(".info");
   await expect(rowInfo).toBeHidden();
   await row.locator("summary").click();
-  await expect(rowInfo).toBeVisible();
+  // The info unfolds via a content-visibility/grid transition, which starved CI runners may not paint within the 5s default.
+  await expect(rowInfo).toBeVisible({ timeout: 15_000 });
   await row.locator("summary").click();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

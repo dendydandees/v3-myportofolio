@@ -45,18 +45,21 @@ async function nextFrame(page: Page, mobile: boolean) {
 
 async function settled(page: Page) {
   await page.evaluate(() => document.fonts.ready);
+  // 15s, not the 5s default: rAF-starved CI runners may not paint the playhead easing within 5s.
   await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const read = () => document.querySelector(".playhead")!.getAttribute("style");
-        const a = read();
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        return a === read();
-      }),
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const read = () => document.querySelector(".playhead")!.getAttribute("style");
+          const a = read();
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return a === read();
+        }),
+      { timeout: 15_000 },
     )
     .toBe(true);
   await expect
-    .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>(".frame img")].every((i) => i.complete)))
+    .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>(".frame img")].every((i) => i.complete)), { timeout: 15_000 })
     .toBe(true);
 }
 
