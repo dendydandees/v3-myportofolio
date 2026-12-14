@@ -161,6 +161,22 @@
     dialog.showModal();
   }
 
+  let copied = $state(false);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(location.href);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = location.href;
+      document.body.append(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    copied = true;
+    setTimeout(() => (copied = false), 1600);
+  }
+
   function onClose() {
     view.mode = "scrub";
     viewButton.focus();
@@ -263,7 +279,10 @@
         style:view-transition-name={i === active ? `frame-${photo.id}` : null}
       >
         {#if Math.abs(i - target) <= 1}
-          <img src={photo.large} alt="" fetchpriority={i === target ? "high" : "auto"} decoding="async" />
+          <picture>
+            <source media="(min-width: 900px)" srcset={photo.large} />
+            <img src={photo.medium} alt="" fetchpriority={i === target ? "high" : "auto"} decoding="async" />
+          </picture>
         {/if}
       </div>
     {/each}
@@ -294,15 +313,18 @@
   >
     <div class="playhead" style:transform="translateX({cursorX}px)" aria-hidden="true"></div>
     <div class="mobile-frame">
-      <img
-        src={current.large}
-        alt={current.title}
-        width={current.width}
-        height={current.height}
-        fetchpriority="high"
-        decoding="async"
-        draggable="false"
-      />
+      <picture>
+        <source media="(min-width: 900px)" srcset={current.large} />
+        <img
+          src={current.medium}
+          alt={current.title}
+          width={current.width}
+          height={current.height}
+          fetchpriority="high"
+          decoding="async"
+          draggable="false"
+        />
+      </picture>
     </div>
 
     {#if lens}
@@ -343,7 +365,7 @@
             tabindex={i === target ? 0 : -1}
             onclick={() => go(i)}
           >
-            <img src={photo.thumb} alt={photo.title} width={strip.widths[i]} height={THUMB_H} draggable="false" />
+            <img src={photo.thumb} alt={photo.title} width={strip.widths[i]} height={THUMB_H} loading="lazy" decoding="async" draggable="false" />
           </button>
         {/each}
       </div>
@@ -359,7 +381,10 @@
           {#if current.place}<span class="bar-place">{current.place}</span>{/if}
         </span>
       </p>
-      <button type="button" class="view" bind:this={viewButton} onclick={openViewer}>View frame</button>
+      <div class="actions">
+        <button type="button" class="view copy" onclick={copyLink} aria-label={copied ? "Link copied" : "Copy link to this frame"}>{copied ? "Copied" : "Copy link"}</button>
+        <button type="button" class="view" bind:this={viewButton} onclick={openViewer}>View frame</button>
+      </div>
     </footer>
   </div>
 
@@ -497,6 +522,12 @@
     background-size: cover;
     background-position: center;
     will-change: transform;
+  }
+
+  .frame picture {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .frame img {
@@ -674,6 +705,12 @@
     display: none;
   }
 
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
   .view {
     font: inherit;
     color: var(--ink);
@@ -815,6 +852,11 @@
       pointer-events: none;
     }
 
+    .mobile-frame picture {
+      display: block;
+      height: 100%;
+    }
+
     .mobile-frame img {
       display: block;
       width: 100%;
@@ -855,6 +897,12 @@
 
     .view {
       display: none;
+    }
+
+    .view.copy {
+      display: inline-block;
+      color: var(--stone);
+      text-decoration-color: var(--stone);
     }
 
     .readout {

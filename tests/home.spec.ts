@@ -44,7 +44,12 @@ test("home renders the record, the clock and the contact path", async ({ page },
   expect(overflow, "no horizontal overflow").toBeLessThanOrEqual(0);
 
   await page.locator(".doorway").scrollIntoViewIfNeeded();
-  await expect(page.locator(".frame[data-ready]"), "dither rendered").toBeAttached({ timeout: 15000 });
+  if (info.project.name === "desktop") {
+    await expect(page.locator(".frame[data-ready]"), "dither rendered").toBeAttached({ timeout: 15000 });
+  } else {
+    // Phones skip the three.js dither chunk; the plain grayscale photo is the doorway there.
+    await expect(page.locator(".doorway img"), "plain doorway photo on phones").toBeVisible();
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.mouse.move(0, 0);
   await page.waitForTimeout(800);
