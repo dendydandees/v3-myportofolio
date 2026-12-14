@@ -12,8 +12,13 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } },
   ],
   webServer: {
-    command: "npx astro dev --port 4321",
+    // Test the production build, not the dev server, so dist errors surface here instead of on Vercel.
+    // Astro 7's preview daemonizes itself and exits, which Playwright reads as a dead server, so a
+    // keeper process holds the foreground and the trap stops the preview daemon on exit.
+    command:
+      "npm run build && npx astro preview --port 4321 && trap 'npx astro preview stop >/dev/null 2>&1' EXIT TERM INT && node -e \"setInterval(() => {}, 60000)\"",
     url: "http://localhost:4321",
     reuseExistingServer: true,
+    timeout: 300_000,
   },
 });

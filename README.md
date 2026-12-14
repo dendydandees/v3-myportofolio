@@ -4,6 +4,8 @@ Personal site of Dendy Dharmawan. Astro + Svelte islands, static output.
 
 Live at https://dendydharmawan.thedev.id.
 
+![Home page](assets/home-screenshot.jpg)
+
 - `npm run dev` starts the dev server.
 - `npm run build` writes the static site to `dist/`.
 - Content lives in `src/data/site.ts`; photographs in `src/assets/photos/`.

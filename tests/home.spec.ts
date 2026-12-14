@@ -6,7 +6,8 @@ const EMAIL = "dendydharmawanq@gmail.com";
 function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    // The preview server has no /_vercel/insights endpoint (it only exists on Vercel deployments).
+    if (message.type() === "error" && !message.location().url.includes("/_vercel/insights")) errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;

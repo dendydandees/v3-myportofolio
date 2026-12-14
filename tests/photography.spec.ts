@@ -4,7 +4,8 @@ const shot = (name: string) => `${test.info().config.rootDir}/../.impeccable/rev
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // The preview server has no /_vercel/insights endpoint (it only exists on Vercel deployments).
+  page.on("console", (m) => m.type() === "error" && !m.location().url.includes("/_vercel/insights") && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   return errors;
 }
