@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import { persona } from "../data/site";
+---
+
+<Base title="Not found — Dendy Dharmawan" description="This page does not exist.">
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="missing">
+    <p class="quiet">404</p>
+    <h1>Nothing filed here.</h1>
+    <p class="quiet">The page you asked for is not in this ledger.</p>
+    <p>
+      <a href="/">Index</a> · <a href="/photography">Photographs</a> ·
+      <a href={`mailto:${persona.email}`}>{persona.email}</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    min-height: 100dvh;
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    max-width: 64ch;
+    padding: 2rem var(--gutter);
+  }
+
+  .quiet {
+    color: var(--ink-quiet);
+  }
+
+  h1 {
+    font-size: var(--type-headline);
+    font-weight: 600;
+  }
+</style>

@@ -15,7 +15,7 @@ const initial = Math.max(0, photos.findIndex((p) => p.id === Astro.params.frame)
 const title = Astro.params.frame ? `${photos[initial].title}, Photographs, Dendy Dharmawan` : "Photographs, Dendy Dharmawan";
 ---
 
-<Base title={title} description="Photographs from East Java and beyond.">
+<Base title={title} description="Photographs from East Java and beyond." image={photos[initial].large}>
   <link slot="head" rel="expect" href={`#frame-${photos[initial].id}`} blocking="render" />
   <PhotoRoom client:load photos={photos} initial={initial} />
 </Base>

@@ -19,7 +19,7 @@ const mailto = `mailto:${persona.email}`;
 const links = [...persona.links, { label: "Photography", href: "/photography" }];
 ---
 
-<Base title={`${persona.name}, ${persona.role}`} description={persona.intro[0]}>
+<Base title={`${persona.name}, ${persona.role}`} description={persona.intro[0]} image={doorwayPhotos[0].medium}>
   <div class="page">
     <header class="index">
       <div class="block">

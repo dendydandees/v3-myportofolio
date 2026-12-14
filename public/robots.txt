@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dendydharmawan.thedev.id/sitemap-index.xml

@@ -23,11 +23,11 @@ No page is tuned for one audience at the cost of the others.
 
 ## Product Purpose
 
-Personal portfolio for **Dendy Dharmawan**, software engineer based in Jember, Indonesia, currently Head of Technology at Fisiohome. It turns a cold visitor into an inbound conversation (role or contract) by demonstrating capability rather than asserting it: the site itself is the work sample. Success is a qualified email or LinkedIn message.
+Personal portfolio for **Dendy Dharmawan**, software engineer based in Jember, Indonesia, currently building at Fisiohome. It turns a cold visitor into an inbound conversation (role or contract) by demonstrating capability rather than asserting it: the site itself is the work sample. Success is a qualified email or LinkedIn message.
 
 ## Positioning
 
-Craft is shown, not claimed. An Indonesia-based engineer with a remote track record across Singapore (Luwjistik), Australia (Shippit), and Indonesia (Telkom Indonesia, Machine Vision Indonesia), now leading technology at Fisiohome, with photography as a genuine second discipline.
+Craft is shown, not claimed. An Indonesia-based engineer with a remote track record across Singapore (Luwjistik), Australia (Shippit), and Indonesia (Telkom Indonesia, Machine Vision Indonesia), now building at Fisiohome, with photography as a genuine second discipline.
 
 ## Operating Context
 

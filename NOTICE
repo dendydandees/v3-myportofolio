@@ -1,0 +1,20 @@
+Third-party notices
+===================
+
+The site's own copy, code, and photographs are © 2026 Dendy Dharmawan,
+all rights reserved (see README.md). The vendored material below remains
+under its upstream licenses and is not covered by that reservation.
+
+src/components/canvasui/Canvas.svelte
+  The paper surface is adapted from paper-texture in
+  paper-design/shaders (Apache-2.0, https://github.com/paper-design/shaders)
+  and modified.
+
+src/components/canvasui/DecryptReveal.svelte,
+src/components/canvasui/DitheredObject.svelte,
+src/components/canvasui/RetroDither.svelte
+  Copied from the Canvas UI registry (canvasui.dev) and modified for
+  this site. Upstream terms apply.
+
+Fonts are served from the Fontsource packages (@fontsource/fragment-mono,
+@fontsource/gloock); see each package's own license in node_modules.
