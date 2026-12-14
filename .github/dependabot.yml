@@ -4,8 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # @astrojs/check 0.9.12 peers typescript ^5.0.0 || ^6.0.0, so TS 7 fails npm ci with ERESOLVE.
-    # Remove this ignore when @astrojs/check declares support for typescript ^7.
+    # TS 7 blocked: @astrojs/check 0.9.12 peers typescript ^5.0.0 || ^6.0.0 and astro check rejects TS 7.0 explicitly.
+    # Remove this ignore when @astrojs/astro2tsx >0.1.6 ships a fixed WASM and TypeScript 7.1 is stable;
+    # then migrate to @astrojs/ts-content-mapper (astro check is being deprecated), not @astrojs/check.
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
