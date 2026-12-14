@@ -16,7 +16,13 @@ const rows = [
 ---
 
 <article class="entry" data-work-entry>
-  <h3><span data-scramble={entry.company}><span class="visually-hidden">{entry.company}</span><span aria-hidden="true" data-scramble-shown>{entry.company}</span></span></h3>
+  <h3>
+    {entry.url ? (
+      <a href={entry.url}><span data-scramble={entry.company}><span class="visually-hidden">{entry.company}</span><span aria-hidden="true" data-scramble-shown>{entry.company}</span></span></a>
+    ) : (
+      <span data-scramble={entry.company}><span class="visually-hidden">{entry.company}</span><span aria-hidden="true" data-scramble-shown>{entry.company}</span></span>
+    )}
+  </h3>
   <dl>
     {
       rows.map(([label, value]) => (

@@ -20,6 +20,7 @@ export const persona = {
 
 export type Work = {
   company: string;
+  url?: string;
   role: string;
   start: YearMonth;
   end: YearMonth | "present";
@@ -31,6 +32,7 @@ export type Work = {
 export const work: Work[] = [
   {
     company: "Fisiohome",
+    url: "https://fisiohome.id/",
     role: "Software Engineer",
     start: "2024-10",
     end: "present",
@@ -40,6 +42,7 @@ export const work: Work[] = [
   },
   {
     company: "Shippit",
+    url: "https://www.shippit.com/",
     role: "Software Engineer",
     start: "2024-07",
     end: "2024-10",
@@ -76,6 +79,7 @@ export const work: Work[] = [
   },
   {
     company: "Telkom Indonesia",
+    url: "https://www.telkom.co.id/",
     role: "Software Engineer (intern)",
     start: "2020-09",
     end: "2021-02",
