@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # @astrojs/check 0.9.12 peers typescript ^5.0.0 || ^6.0.0, so TS 7 fails npm ci with ERESOLVE.
+    # Remove this ignore when @astrojs/check declares support for typescript ^7.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
