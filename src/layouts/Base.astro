@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Analytics from "@vercel/analytics/astro";
+import SpeedInsights from "@vercel/speed-insights/astro";
 import { getImage } from "astro:assets";
 import facets from "../assets/paper/facets.png";
 import grain from "../assets/paper/grain.png";
@@ -60,6 +61,7 @@ const jsonLd = {
   <body>
     <slot />
     <Analytics />
+    <SpeedInsights />
     <div class="paper" aria-hidden="true" style={`background-image: url(${paperGrain.src}), url(${paperFacets.src})`}></div>
   </body>
 </html>
