@@ -32,6 +32,13 @@ async function swipeLeft(page: Page) {
       type: "touchMove",
       touchPoints: [{ x: Math.round(box.x + box.width * 0.25), y, id: 1, force: 1 }],
     });
+    // Rest the finger before lifting: an instant one-step move flings, and Chrome swallows the next
+    // tap as "stop fling", so the thumb tap that follows never clicks.
+    await new Promise((r) => setTimeout(r, 150));
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: Math.round(box.x + box.width * 0.25), y, id: 1, force: 1 }],
+    });
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   } finally {
     await client.detach();

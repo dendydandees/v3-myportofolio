@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css";
 import Analytics from "@vercel/analytics/astro";
-import Canvas from "../components/canvasui/Canvas.svelte";
+import { getImage } from "astro:assets";
+import facets from "../assets/paper/facets.png";
+import grain from "../assets/paper/grain.png";
 import { persona } from "../data/site";
 
 interface Props {
@@ -13,6 +15,10 @@ interface Props {
 const { title, description, image } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
 const ogImage = image ? new URL(image, Astro.site ?? Astro.url) : undefined;
+// Paper overlay baked from the Canvas paper shader (scripts/bake-paper.mjs); live WebGL cost ~3 s TBT.
+const [paperFacets, paperGrain] = await Promise.all(
+  [facets, grain].map((src) => getImage({ src, format: "avif", quality: 50 })),
+);
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -54,19 +60,19 @@ const jsonLd = {
   <body>
     <slot />
     <Analytics />
-    <Canvas
-      client:idle
-      fixed
-      layer="foreground"
-      preset="paper"
-      color="#ECECE8"
-      shadow="#8F8F82"
-      strength={0.65}
-      tint={0.08}
-      roughness={0.5}
-      fiber={0.55}
-      wrinkles={0.35}
-      interactive
-    />
+    <div class="paper" aria-hidden="true" style={`background-image: url(${paperGrain.src}), url(${paperFacets.src})`}></div>
   </body>
 </html>
+
+<style>
+  /* Grain tiles invisibly; facets are one sheet at 1 image px per 4 CSS px, centred like the shader was. */
+  .paper {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background-repeat: repeat, no-repeat;
+    background-size: 128px 128px, 2560px 1600px;
+    background-position: 0 0, center;
+  }
+</style>

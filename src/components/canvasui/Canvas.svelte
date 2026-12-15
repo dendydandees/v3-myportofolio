@@ -1301,7 +1301,6 @@ function initializeCanvas(
   function scrollOffset(): [number, number] {
     if (mode() === 1 || mode() === 2) return [0, 0];
     if (content) return [content.scrollLeft, content.scrollTop];
-    if (overlayFixed) return [window.scrollX, window.scrollY];
     return [0, 0];
   }
 
@@ -1461,6 +1460,8 @@ function initializeCanvas(
   };
   const onScroll = () => {
     refreshOutputRect();
+    // A fixed overlay's texture is pinned to the viewport: a full-screen redraw per scroll frame cost ~2 fps.
+    if (overlayFixed) return;
     dirty = true;
     start();
   };
@@ -1504,6 +1505,8 @@ function initializeCanvas(
   }
 
   function onPointerMove(event: PointerEvent) {
+    // Without the lamp, following the pointer only triggers full-screen redraws that change nothing.
+    if (!config.interactive) return;
     const { x, y, inside } = localPoint(event);
     if (inside) {
       if (lamp.presence < 0.01) {
