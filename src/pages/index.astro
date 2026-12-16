@@ -168,12 +168,12 @@ const links = [...persona.links, { label: "Photography", href: "/photography" }]
     margin-top: 1rem;
   }
 
-  /* Text links are one line tall; grow the hit area into the line gap without moving the rhythm. */
+  /* 24px targets (WCAG 2.5.8) that never overlap: padding grown into the gap made neighbours obscure each other. */
   .index nav a,
   .links a {
     display: inline-block;
-    padding-block: 0.6rem;
-    margin-block: -0.6rem;
+    min-width: 24px;
+    padding-block: 2px;
   }
 
   @media (min-width: 900px) {
