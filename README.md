@@ -26,7 +26,7 @@ The site opens at http://localhost:4321.
 ## Change the content
 
 - **Text, work history, archive and links:** edit `src/data/site.ts`.
-- **Photographs:** put the `.webp` file in `src/assets/photos/`, then add an entry to `photos` in `src/data/site.ts`. The order of that list is the order on the page. Keep `P-12`, which the home page opens with, and update the frame count (45) in `tests/photography.spec.ts`.
+- **Photographs:** put the `.webp` file in `src/assets/photos/`, then add an entry to `photos` in `src/data/site.ts`. The order of that list is the order on the page. Keep `P-12`: the home page opens with it, and the build fails without it.
 - **Paper background:** change `PAPER` in `scripts/bake-paper.mjs`, run `node scripts/bake-paper.mjs`, and commit the images it writes to `src/assets/paper/`. It needs the Chromium install described under Test.
 
 ## Test
@@ -41,7 +41,7 @@ npm test
 
 ## Deploy
 
-Vercel deploys every push to `main`. CI runs the same checks but does not block the deploy, so run the tests before pushing.
+Vercel deploys `main`. Changes reach it through a pull request, which can be merged once the CI `test` job passes.
 
 ## Good to know
 
