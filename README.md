@@ -41,7 +41,7 @@ npm test
 
 ## Deploy
 
-Vercel deploys every push to `main`. CI runs the same checks but does not block the deploy, so run the tests before pushing.
+Vercel deploys `main`. Changes reach it through a pull request, which can be merged once the CI `test` job passes.
 
 ## Good to know
 
