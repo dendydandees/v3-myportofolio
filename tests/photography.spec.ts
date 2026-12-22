@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { photos } from "../src/data/site";
+
+const lastFrame = photos[photos.length - 1].id;
 
 const shot = (name: string) => `${test.info().config.rootDir}/../.impeccable/review/${name}.png`;
 
@@ -79,7 +82,7 @@ test("desktop strip lists every frame and moves the playhead to the next one", a
   test.skip(info.project.name === "mobile", "phones use a full-screen photo instead of the contact strip");
   const errors = collectErrors(page);
   await open(page);
-  await expect(thumbs(page)).toHaveCount(45);
+  await expect(thumbs(page)).toHaveCount(photos.length);
   await expect(activeTitle(page)).toHaveText("Water Carrier");
   await nextFrame(page, false);
   await expect(activeTitle(page)).toHaveText("Big G, Empty Chairs");
@@ -90,7 +93,7 @@ test("desktop strip lists every frame and moves the playhead to the next one", a
 
 test("desktop playhead and strip cursor share one x", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "phones hide the full-height playhead");
-  for (const frame of ["P-01", "P-12", "P-45"]) {
+  for (const frame of ["P-01", "P-12", lastFrame]) {
     await open(page, frame);
     await settled(page);
     const [playhead, cursor] = await page.evaluate(() => [
@@ -109,10 +112,10 @@ test("mobile shows one full-screen photo and advances on a left swipe", async ({
   const image = page.locator(".mobile-frame").getByRole("img", { name: "Water Carrier" });
   await expect(image).toBeVisible();
   await expect(page.locator(".strip")).toBeVisible();
-  await expect(thumbs(page)).toHaveCount(45);
+  await expect(thumbs(page)).toHaveCount(photos.length);
   await expect(page.getByRole("button", { name: "View frame" })).toBeHidden();
   await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 30_000 }).toBeGreaterThan(0);
-  await expect(page.locator(".bar")).toContainText("P-01 / 45 frames");
+  await expect(page.locator(".bar")).toContainText(`P-01 / ${photos.length} frames`);
 
   const portrait = await page.evaluate(() => {
     const stage = document.querySelector(".stage")!.getBoundingClientRect();
@@ -190,7 +193,7 @@ test("reduced motion still navigates", async ({ page }, info) => {
 
 test("neighbours overlap the active frame from beneath, even at the ends of the strip", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "the layered collage is the desktop composition");
-  for (const frame of ["P-01", "P-12", "P-23", "P-45"]) {
+  for (const frame of ["P-01", "P-12", "P-23", lastFrame]) {
     await open(page, frame);
     await settled(page);
     const overlaps = await page.evaluate((id) => {
@@ -224,7 +227,7 @@ const frameBoxes = (page: Page) =>
 
 test("no neighbour hides mostly under the title plate", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "the title plate floats over the collage on desktop");
-  for (const frame of ["P-01", "P-12", "P-23", "P-45"]) {
+  for (const frame of ["P-01", "P-12", "P-23", lastFrame]) {
     await open(page, frame);
     await settled(page);
     const plate = await page.locator(".title").evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
