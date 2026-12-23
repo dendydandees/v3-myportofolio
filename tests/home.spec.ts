@@ -135,24 +135,12 @@ test.describe("reduced motion", () => {
     await expect(page.locator(".tick")).toHaveCSS("animation-name", "none");
     expect(errors, "console and page errors").toEqual([]);
   });
-});
 
-test("home has no serious axe violations", async ({ page }) => {
-  await page.goto("/");
-  // Entries, rows and footer lines stay hidden until scrolled into view, and axe skips hidden content.
-  for (const element of await page.locator("[data-work-entry], [data-archive-row], [data-footer-line]").all()) {
-    // Centred, because the reveal ignores the bottom 8% of the viewport.
-    await element.evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await expect(element).toHaveClass(/is-in/, { timeout: 15_000 });
-  }
-  // Both ciphers are done; the enhanced intro's aria-hidden canvas is permanent, so only look inside its paragraphs.
-  await page.locator("astro-island:not([ssr]) .intro").waitFor({ state: "attached" });
-  await expect(page.locator('.intro .reveal p [aria-hidden="true"]')).toHaveCount(0, { timeout: 15_000 });
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll<HTMLElement>("[data-scramble]")].every(
-      (el) => el.querySelector("[data-scramble-shown]")?.textContent === el.dataset.scramble,
-    ),
-  );
-  await settle(page);
-  await expectNoSeriousViolations(page);
+  // Without motion nothing is hidden, fading or scrambled, and the photo rotator never swaps mid-scan.
+  test("home has no serious axe violations", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("astro-island:not([ssr]) .intro").waitFor({ state: "attached" });
+    await settle(page);
+    await expectNoSeriousViolations(page);
+  });
 });
