@@ -1,8 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PhotoRoom from "../../components/photo/PhotoRoom.svelte";
-import { photos as entries } from "../../data/site";
-import { loadPhotos } from "../../lib/photos";
+import { persona, photos as entries } from "../../data/site";
+import { LARGE_MAX_WIDTH, loadPhotos } from "../../lib/photos";
 
 // One prerendered page per frame, so the static HTML already shows the requested frame and the
 // cross-document view transition from the home doorway can capture it before hydration.
@@ -13,9 +13,24 @@ export function getStaticPaths() {
 const photos = await loadPhotos();
 const initial = Math.max(0, photos.findIndex((p) => p.id === Astro.params.frame));
 const title = Astro.params.frame ? `${photos[initial].title}, Photographs, Dendy Dharmawan` : "Photographs, Dendy Dharmawan";
+
+// Only a frame's own page describes its photo; the index merely opens on the first one.
+const photo = Astro.params.frame ? photos[initial] : undefined;
+// Dimensions of the file behind contentUrl, which is the original scaled down to LARGE_MAX_WIDTH.
+const scale = photo ? Math.min(1, LARGE_MAX_WIDTH / photo.width) : 1;
+const imageLd = photo && {
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  contentUrl: new URL(photo.large, Astro.site).href,
+  caption: photo.place ? `${photo.title}, ${photo.place}` : photo.title,
+  author: { "@type": "Person", name: persona.name },
+  width: Math.round(photo.width * scale),
+  height: Math.round(photo.height * scale),
+};
 ---
 
 <Base title={title} description="Photographs from East Java and beyond." image={photos[initial].large}>
   <link slot="head" rel="expect" href={`#frame-${photos[initial].id}`} blocking="render" />
+  {imageLd && <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(imageLd)} />}
   <PhotoRoom client:load photos={photos} initial={initial} />
 </Base>

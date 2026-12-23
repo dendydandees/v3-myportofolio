@@ -13,6 +13,8 @@ export type Photo = PhotoEntry & {
   large: string;
 };
 
+export const LARGE_MAX_WIDTH = 2000;
+
 export async function loadPhotos(): Promise<Photo[]> {
   return Promise.all(
     photos.map(async (entry) => {
@@ -22,7 +24,7 @@ export async function loadPhotos(): Promise<Photo[]> {
       const [thumb, medium, large] = await Promise.all([
         getImage({ src, height: 160, format: "webp", quality: 70 }),
         getImage({ src, width: Math.min(src.width, 1000), format: "webp", quality: 80 }),
-        getImage({ src, width: Math.min(src.width, 2000), format: "webp", quality: 82 }),
+        getImage({ src, width: Math.min(src.width, LARGE_MAX_WIDTH), format: "webp", quality: 82 }),
       ]);
       return {
         ...entry,
