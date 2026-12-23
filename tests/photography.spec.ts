@@ -259,3 +259,15 @@ test("photography has no serious axe violations", async ({ page }) => {
   await settled(page);
   await expectNoSeriousViolations(page);
 });
+
+test("phones do not download the full-size photo for the closed viewer", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "desktop shows the full-size photo in the collage");
+  const requested: string[] = [];
+  page.on("request", (r) => requested.push(new URL(r.url()).pathname));
+  await open(page);
+  await settled(page);
+  await page.waitForLoadState("networkidle");
+  const path = (selector: string) => page.locator(selector).evaluate((i: HTMLImageElement) => new URL(i.src).pathname);
+  expect(requested).toContain(await path(".mobile-frame img"));
+  expect(requested).not.toContain(await path(".viewer img"));
+});
