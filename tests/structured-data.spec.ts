@@ -22,6 +22,11 @@ test("each frame page describes its photo as an ImageObject, the index does not"
       "@type": "ImageObject",
       caption: place ? `${title}, ${place}` : title,
       author: { "@type": "Person", name: persona.name },
+      creator: { "@type": "Person", name: persona.name },
+      creditText: persona.name,
+      copyrightNotice: `© 2026 ${persona.name}. All rights reserved.`,
+      license: "https://github.com/dendydandees/v3-myportofolio#copyright",
+      acquireLicensePage: "https://dendydharmawan.thedev.id/",
     });
     expect(contentUrl).toMatch(/^https:\/\//);
     // The production host is absolute in the markup; load the same file from the build under test.

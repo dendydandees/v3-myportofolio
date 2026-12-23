@@ -18,12 +18,19 @@ const title = Astro.params.frame ? `${photos[initial].title}, Photographs, Dendy
 const photo = Astro.params.frame ? photos[initial] : undefined;
 // Dimensions of the file behind contentUrl, which is the original scaled down to LARGE_MAX_WIDTH.
 const scale = photo ? Math.min(1, LARGE_MAX_WIDTH / photo.width) : 1;
+const author = { "@type": "Person", name: persona.name };
 const imageLd = photo && {
   "@context": "https://schema.org",
   "@type": "ImageObject",
   contentUrl: new URL(photo.large, Astro.site).href,
   caption: photo.place ? `${photo.title}, ${photo.place}` : photo.title,
-  author: { "@type": "Person", name: persona.name },
+  author,
+  creator: author,
+  creditText: persona.name,
+  copyrightNotice: `© 2026 ${persona.name}. All rights reserved.`,
+  // The published terms, and the home page's email for permission requests.
+  license: "https://github.com/dendydandees/v3-myportofolio#copyright",
+  acquireLicensePage: Astro.site?.href,
   width: Math.round(photo.width * scale),
   height: Math.round(photo.height * scale),
 };
