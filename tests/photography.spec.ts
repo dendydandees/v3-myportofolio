@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { photos } from "../src/data/site";
+import { expectNoSeriousViolations } from "./axe";
 
 const lastFrame = photos[photos.length - 1].id;
 
@@ -251,4 +252,10 @@ test("screenshots", async ({ page }, info) => {
   await open(page, "P-23");
   await settled(page);
   await page.screenshot({ path: shot("photography-desktop-mid") });
+});
+
+test("photography has no serious axe violations", async ({ page }) => {
+  await open(page);
+  await settled(page);
+  await expectNoSeriousViolations(page);
 });
