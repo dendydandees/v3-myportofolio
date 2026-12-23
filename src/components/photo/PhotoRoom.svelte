@@ -391,7 +391,8 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <dialog class="viewer" bind:this={dialog} onclose={onClose} onclick={() => dialog.close()} aria-label={current.title}>
     <figure>
-      <img src={current.large} alt={current.title} width={current.width} height={current.height} />
+      <!-- Lazy, so the full-size file is not downloaded while the dialog is closed. -->
+      <img src={current.large} alt={current.title} width={current.width} height={current.height} loading="lazy" />
       <figcaption>
         <span>{current.id}</span>
         <span class="viewer-title">{current.title}</span>
