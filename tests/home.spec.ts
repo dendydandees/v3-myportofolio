@@ -23,7 +23,7 @@ test("home renders the record, the clock and the contact path", async ({ page },
 
   await expect(page.locator("h1")).toHaveText("Dendy Dharmawan");
   await expect(page.locator("[data-work-entry]")).toHaveCount(6);
-  await expect(page.locator("[data-archive-row]")).toHaveCount(13);
+  await expect(page.locator("[data-archive-row]")).toHaveCount(14);
   await expect(page.locator("[data-work-entry]").first()).toContainText("Oct 2024 to now");
   await expect(page.locator("[data-work-entry]").nth(1)).toContainText("Jul 2024 to Oct 2024");
   await expect(page.locator("[data-work-entry]").nth(4)).toContainText("Sep 2021 to Dec 2021");
@@ -41,6 +41,7 @@ test("home renders the record, the clock and the contact path", async ({ page },
   await row.locator("summary").click();
   // The info unfolds via a content-visibility/grid transition, which starved CI runners may not paint within the 5s default.
   await expect(rowInfo).toBeVisible({ timeout: 15_000 });
+  await expect(row.getByRole("link", { name: "Website for Arakawan" })).toHaveAttribute("href", "https://arakawan.vercel.app");
   await row.locator("summary").click();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
