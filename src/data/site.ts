@@ -99,11 +99,12 @@ export type ArchiveProject = {
   context: string;
   stack: string[];
   info: string;
+  site?: string;
   url?: string;
 };
 
 export const archive: ArchiveProject[] = [
-  { title: "Arakawan", year: 2026, kind: "Cloud map of Indonesia", context: "Personal", stack: ["JavaScript", "MapLibre GL JS", "Python"], info: "One slider moves from the last 24 hours of satellite images to a forecast about two days ahead. Tap a point on the map to see its clouds, rain and temperature.", url: "https://github.com/dendydandees/arakawan" },
+  { title: "Arakawan", year: 2026, kind: "Cloud map of Indonesia", context: "Personal", stack: ["JavaScript", "MapLibre GL JS", "Python"], info: "One slider moves from the last 24 hours of satellite images to a forecast about two days ahead. Tap a point on the map to see its clouds, rain and temperature.", site: "https://arakawan.vercel.app", url: "https://github.com/dendydandees/arakawan" },
   { title: "ask-quota", year: 2026, kind: "Claude Code quota breakdown CLI", context: "Personal", stack: ["Go"], info: "Breaks your Claude Code quota down per task and project by reading local transcripts — no transcript text ever leaves the machine.", url: "https://github.com/dendydandees/ask-quota" },
   { title: "lokabaku", year: 2026, kind: "Indonesian address normalizer", context: "Personal", stack: ["Go"], info: "Parses messy Indonesian addresses into structured JSON with Kemendagri/BPS wilayah codes and coordinates — offline, zero dependencies, no LLM.", url: "https://github.com/dendydandees/lokabaku" },
   { title: "telisik", year: 2026, kind: "OSINT & infosec learning toolkit (planned)", context: "Personal", stack: ["Go", "Next.js"], info: "Planning stage — PRFAQ and plan written, no code yet. Goal: open-source intelligence and infosec techniques in the browser, a detection paired to every technique, files never leaving the device.", url: "https://github.com/dendydandees/telisik" },

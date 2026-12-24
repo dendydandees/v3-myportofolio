@@ -19,7 +19,7 @@ const { project } = Astro.props;
         <span class="quiet">{project.stack.join(", ")}</span>
       </span>
     </summary>
-    <p class="info">{project.info}{project.url && <> <a href={project.url} aria-label={`GitHub repository for ${project.title}`}>GitHub</a></>}</p>
+    <p class="info">{project.info}{project.site && <> <a href={project.site} aria-label={`Website for ${project.title}`}>Website</a></>}{project.url && <> <a href={project.url} aria-label={`GitHub repository for ${project.title}`}>GitHub</a></>}</p>
   </details>
 </li>
 

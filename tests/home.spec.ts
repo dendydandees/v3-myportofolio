@@ -41,6 +41,7 @@ test("home renders the record, the clock and the contact path", async ({ page },
   await row.locator("summary").click();
   // The info unfolds via a content-visibility/grid transition, which starved CI runners may not paint within the 5s default.
   await expect(rowInfo).toBeVisible({ timeout: 15_000 });
+  await expect(row.getByRole("link", { name: "Website for Arakawan" })).toHaveAttribute("href", "https://arakawan.vercel.app");
   await row.locator("summary").click();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
